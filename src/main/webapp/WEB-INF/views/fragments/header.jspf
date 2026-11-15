@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<c:set var="verAcademico" value="${permisos['TABLERO'] != null || permisos['ESTUDIANTES'] != null || permisos['MATRICULAS'] != null || permisos['NOTAS'] != null || permisos['ASISTENCIAS'] != null || permisos['TRAMITES'] != null}"/>
+<c:set var="verAcademico" value="${permisos['TABLERO'] != null || permisos['ESTUDIANTES'] != null || permisos['MATRICULAS'] != null || permisos['NOTAS'] != null || permisos['ASISTENCIAS'] != null || permisos['TRAMITES'] != null || permisos['PROGRAMACION'] != null || permisos['SESIONES'] != null}"/>
 <c:set var="verFinanzas" value="${permisos['PAGOS'] != null || permisos['REPORTES'] != null}"/>
 <!DOCTYPE html>
 <html lang="es-PE">
@@ -30,6 +30,8 @@
                 <c:if test="${permisos['MATRICULAS'] != null}"><a href="${ctx}/matriculas" class="${nav == 'matriculas' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>Matrículas</a></c:if>
                 <c:if test="${permisos['TRAMITES'] != null}"><a href="${ctx}/tramites" class="${nav == 'tramites' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">contract</span>Trámites</a></c:if>
                 <c:if test="${permisos['NOTAS'] != null}"><a href="${ctx}/notas" class="${nav == 'notas' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">grading</span>Calificaciones</a></c:if>
+                <c:if test="${permisos['PROGRAMACION'] != null}"><a href="${ctx}/programacion" class="${nav == 'programacion' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">stacks</span>Programación</a></c:if>
+                <c:if test="${permisos['SESIONES'] != null}"><a href="${ctx}/sesiones" class="${nav == 'sesiones' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">calendar_view_week</span>Sesiones</a></c:if>
                 <c:if test="${permisos['ASISTENCIAS'] != null}"><a href="${ctx}/asistencias" class="${nav == 'asistencias' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Asistencias</a></c:if>
             </c:if>
             <c:if test="${verFinanzas}">

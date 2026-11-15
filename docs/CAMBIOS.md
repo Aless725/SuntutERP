@@ -80,6 +80,21 @@ Años lectivos, catálogo de grados, secciones con aforo, cursos y asignación d
 - **Configuración reorganizada:** Institución (datos + **logo**, usado en menú, login, constancias, libretas y trámites), Parámetros, Bimestres, Trámites, Datos y API.
 - **Base de datos:** tablas nuevas `tramite_tipo`, `tramite`, `tramite_historial`, `institucion_archivo`; columnas nuevas en `asistencia` (observación, estado J) y `perfil_docente` (condición, título). Todo se crea y migra solo al iniciar la aplicación.
 
+## 11. Reportes paginados, asignación docente y scripts SQL
+
+- **Reportes:** cada tabla (rendimiento, boletas, pagos pendientes) se pagina por separado con 10, 20 o 30 filas (selector común), con total de registros y número de páginas. Se quitaron las exportaciones CSV: ahora todo se descarga en Excel.
+- **Asignación docente:** filtro "solo secciones pendientes" (se recuerda), botón "Siguiente pendiente" y buscador en el panel de carga docente.
+- **Scripts SQL (`docs/sql/`, solo dos archivos):** `datos-demo.sql` (datos de ejemplo de todos los módulos, idempotente) y `limpiar-datos.sql` (borra datos de operación y deja el sistema listo para implementar; pide confirmación editando una variable).
+- **Instalación limpia por defecto:** `suntur.seed-demo` ahora es `false` (el perfil `h2` lo activa); las actividades de ejemplo ya no se crean en una base nueva.
+
+## 12. Programación y Sesiones para docentes, y etiqueta del menú contraído
+
+- **Módulos nuevos `Programación` y `Sesiones`** (permisos por rol, como los demás): el docente ve y edita solo los cursos que dicta; los roles con alcance total ven todos (según su nivel de permiso).
+  - *Programación:* unidades de aprendizaje con filtros por año, curso, bimestre y texto (sin distinguir acentos), indicadores, paginación de 10/20/30 y acceso directo a las sesiones de cada unidad.
+  - *Sesiones:* planificación semanal con filtros por curso, bimestre, unidad, texto en los temas y "solo semanas por planificar"; resalta la semana actual, abre en la página donde está y guarda solo las semanas visibles conservando los filtros.
+- El rol DOCENTE existente recibe ambos módulos una sola vez al iniciar (migración con marca en la configuración); en `rol-form` la plantilla "Dirección" incluye ambos en lectura.
+- **Menú contraído:** la etiqueta flotante mostraba el nombre del icono ("dashboardTablero"); ahora muestra solo el nombre del módulo y queda por encima del contenido.
+
 ## Próximos pasos
 
 Gráficos de tendencia (matrículas y asistencia por mes), exportación del tablero y recordatorios de tareas para los alumnos.

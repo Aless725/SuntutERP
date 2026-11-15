@@ -71,6 +71,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     private final AsignacionDAO asignacionDAO;
     private final com.suntur.service.tramite.TramiteService tramiteService;
     private final SunturFacade facade;
+    private final com.suntur.dao.configuracion.ConfiguracionDAO configuracionDAO;
     private final boolean sembrarDemo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -80,6 +81,7 @@ public class DatabaseInitializer implements ApplicationRunner {
                                DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AñoLectivoDAO añoLectivoDAO,
                                SunturFacade facade, AsignacionDAO asignacionDAO,
                                com.suntur.service.tramite.TramiteService tramiteService,
+                               com.suntur.dao.configuracion.ConfiguracionDAO configuracionDAO,
                                @Value("${suntur.seed-demo:false}") boolean sembrarDemo) {
         this.cn = cn;
         this.usuarioDAO = usuarioDAO;
@@ -93,6 +95,7 @@ public class DatabaseInitializer implements ApplicationRunner {
         this.pagoDAO = pagoDAO;
         this.facade = facade;
         this.tramiteService = tramiteService;
+        this.configuracionDAO = configuracionDAO;
         this.asignacionDAO = asignacionDAO;
         this.rolDAO = rolDAO;
         this.docenteSeccionDAO = docenteSeccionDAO;
@@ -105,6 +108,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         crearTablas();
         sembrarBase();
+        migrarPermisosProgramacion();
         tramiteService.sembrarCatalogo();
         if (sembrarDemo && estudianteDAO.listar().isEmpty()) {
             sembrarDemo();
@@ -224,11 +228,6 @@ public class DatabaseInitializer implements ApplicationRunner {
                 cursoDAO.guardar(c);
             }
         }
-        if (actividadDAO.contar() == 0) {
-            crearActividad("Paseo escolar", "Visita cultural del año", "35.00");
-            crearActividad("Aniversario institucional", "Cuota de actividades por aniversario", "20.00");
-            crearActividad("Taller de robótica", "Taller complementario semestral", "60.00");
-        }
     }
 
     /** La docente de ejemplo dicta Matemática y Comunicación en la primera sección (flujo "solo mis cursos"). */
@@ -249,6 +248,11 @@ public class DatabaseInitializer implements ApplicationRunner {
     }
 
     private void sembrarDemo() {
+        if (actividadDAO.contar() == 0) {
+            crearActividad("Paseo escolar", "Visita cultural del año", "35.00");
+            crearActividad("Aniversario institucional", "Cuota de actividades por aniversario", "20.00");
+            crearActividad("Taller de robótica", "Taller complementario semestral", "60.00");
+        }
         int docenteId = usuarioDAO.registrar(usuario("Lucía", "Paredes Soto", DOCENTE_CORREO, DOCENTE_CLAVE, "DOCENTE"));
 
         String[][] alumnos = {
@@ -296,6 +300,24 @@ public class DatabaseInitializer implements ApplicationRunner {
         pagoDAO.listar(año, "PENDIENTE").stream().limit(2).forEach(p -> pagoDAO.marcarPagado(p.getId(), LocalDate.now()));
     }
 
+    /**
+     * Una sola vez: el rol DOCENTE existente recibe los módulos Programación y Sesiones (se agregaron después).
+     * La marca queda en la configuración para no volver a aplicarlo si el administrador los quita luego.
+     */
+    private void migrarPermisosProgramacion() {
+        String marca = "migracion.programacion_sesiones";
+        if (configuracionDAO.todos().containsKey(marca)) {
+            return;
+        }
+        Map<String, String> permisos = rolDAO.permisos("DOCENTE");
+        if (!permisos.isEmpty()) {
+            permisos.putIfAbsent("PROGRAMACION", "EDICION");
+            permisos.putIfAbsent("SESIONES", "EDICION");
+            rolDAO.reemplazarPermisos("DOCENTE", permisos);
+        }
+        configuracionDAO.guardar(marca, "1");
+    }
+
     /** Roles base: ADMIN (todo y todas las secciones) y DOCENTE (solo sus secciones). */
     private void sembrarRoles() {
         if (rolDAO.contar() > 0) {
@@ -324,6 +346,8 @@ public class DatabaseInitializer implements ApplicationRunner {
         permisosDocente.put("ESTUDIANTES", "LECTURA");
         permisosDocente.put("NOTAS", "EDICION");
         permisosDocente.put("ASISTENCIAS", "EDICION");
+        permisosDocente.put("PROGRAMACION", "EDICION");
+        permisosDocente.put("SESIONES", "EDICION");
         rolDAO.reemplazarPermisos("DOCENTE", permisosDocente);
     }
 

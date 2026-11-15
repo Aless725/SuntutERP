@@ -73,9 +73,10 @@
     <div class="col-12 col-lg-4 col-xl-3">
         <div class="card">
             <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">meeting_room</span>Secciones</div>
+            <div class="card-body py-2 border-bottom"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="soloPendientes"> <span class="form-check-label small">Mostrar solo secciones pendientes</span></label></div>
             <nav class="lista-secciones" aria-label="Secciones">
                 <c:forEach var="cb" items="${cobertura}">
-                    <a href="${ctx}/academico/asignaciones?${qBase}&seccion=${cb.seccion.id}"
+                    <a href="${ctx}/academico/asignaciones?${qBase}&seccion=${cb.seccion.id}" data-completa="${cb.completa}"
                        class="${cb.seccion.id == actual.seccion.id ? 'activo' : ''}" ${cb.seccion.id == actual.seccion.id ? 'aria-current="page"' : ''}>
                         <span class="titulo">
                             <span>${cb.seccion.grado}° ${cb.seccion.nombre}</span>
@@ -104,6 +105,7 @@
             <div class="card-header flex-wrap">
                 <span class="material-symbols-outlined" aria-hidden="true">co_present</span>
                 <span><c:out value="${actual.seccion.etiqueta}"/></span>
+                <a class="btn btn-sm btn-outline-secondary" href="#" id="btnSiguientePend" hidden title="Ir a la siguiente sección sin completar"><span class="material-symbols-outlined" aria-hidden="true">skip_next</span>Siguiente pendiente</a>
                 <span class="ms-auto small text-muted fw-normal"><span id="progresoSeccion">${actual.asignados}</span> de ${cursos.size()} cursos con docente</span>
             </div>
             <div class="leyenda-asig">
@@ -176,6 +178,7 @@
     <div class="col-12 col-xl-3">
         <div class="card mb-3">
             <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">badge</span>Carga docente ${anioFiltro}</div>
+            <div class="card-body py-2 border-bottom"><div class="input-icono"><span class="material-symbols-outlined" aria-hidden="true">search</span><input class="form-control form-control-sm" type="search" id="buscarDocente" placeholder="Buscar docente" aria-label="Buscar docente"></div></div>
             <div class="card-body lista-carga" id="panelCarga">
                 <div class="aviso aviso-error py-2 px-3 small" id="alertaCarga" hidden><span class="material-symbols-outlined" aria-hidden="true">warning</span><span></span></div>
                 <c:forEach var="c" items="${cargas}">

@@ -10,7 +10,9 @@
     var app = document.querySelector('.app');
     if (menu) {
         menu.querySelectorAll('nav a').forEach(function (a) {
-            var t = a.textContent.trim();
+            // Solo el texto del enlace: textContent incluiría el nombre del icono (la ligadura de Material Symbols)
+            var t = Array.prototype.filter.call(a.childNodes, function (n) { return n.nodeType === 3; })
+                .map(function (n) { return n.textContent; }).join('').trim();
             if (t) { a.setAttribute('data-etiqueta', t); }
         });
     }
@@ -366,7 +368,7 @@
             f.setAttribute('data-enviando', '1');
             var b = e.submitter || f.querySelector('button[type=submit], button:not([type])');
             if (b && b.classList && b.classList.contains('btn')) { b.classList.add('cargando'); }
-            // Descargas (CSV) no recargan la página: se libera el botón pasado un momento
+            // Descargas (Excel) no recargan la página: se libera el botón pasado un momento
             window.setTimeout(function () {
                 f.removeAttribute('data-enviando');
                 if (b && b.classList) { b.classList.remove('cargando'); }
@@ -446,4 +448,42 @@
             if (vacio) { vacio.hidden = true; }
         });
     });
+
+    // Asignación docente: filtro de secciones pendientes, búsqueda de docentes y salto a la siguiente sección pendiente.
+    var listaSec = document.querySelector('.lista-secciones');
+    if (listaSec) {
+        var enlaces = Array.prototype.slice.call(listaSec.querySelectorAll('a[data-completa]'));
+        var soloPend = document.getElementById('soloPendientes');
+        var aplicarFiltroSec = function () {
+            enlaces.forEach(function (a) {
+                var oculta = soloPend && soloPend.checked && a.getAttribute('data-completa') === 'true' && !a.classList.contains('activo');
+                a.hidden = oculta;
+            });
+        };
+        if (soloPend) {
+            try { soloPend.checked = localStorage.getItem('suntur_solo_pend') === '1'; } catch (e) { /* sin almacenamiento */ }
+            soloPend.addEventListener('change', function () {
+                aplicarFiltroSec();
+                try { localStorage.setItem('suntur_solo_pend', soloPend.checked ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+            });
+            aplicarFiltroSec();
+        }
+        var sig = document.getElementById('btnSiguientePend');
+        if (sig) {
+            var idx = enlaces.findIndex(function (a) { return a.classList.contains('activo'); });
+            var orden = enlaces.slice(idx + 1).concat(enlaces.slice(0, Math.max(idx, 0)));
+            var siguiente = orden.find(function (a) { return a.getAttribute('data-completa') !== 'true'; });
+            if (siguiente) { sig.href = siguiente.href; sig.hidden = false; }
+        }
+    }
+    var buscarDoc = document.getElementById('buscarDocente');
+    if (buscarDoc) {
+        buscarDoc.addEventListener('input', function () {
+            var q = buscarDoc.value.trim().toLowerCase();
+            document.querySelectorAll('#panelCarga .item-carga').forEach(function (it) {
+                var nombre = (it.getAttribute('data-nombre') || '').toLowerCase();
+                it.hidden = q !== '' && nombre.indexOf(q) === -1;
+            });
+        });
+    }
 })();

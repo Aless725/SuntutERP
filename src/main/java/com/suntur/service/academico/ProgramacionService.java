@@ -139,6 +139,52 @@ public class ProgramacionService {
         programacionDAO.eliminarUnidad(id);
     }
 
+    // ------------------------------------------------------------------ Consultas filtradas (módulos Programación y Sesiones)
+    /** Ids de los cursos que el usuario puede ver en el año; null = todos (administración). */
+    private java.util.Set<Integer> idsVisibles(Usuario u, int año) {
+        return seguridad.alcanceTotal(u.getRol()) ? null : asignacionDAO.cursoIdsDeDocente(año, u.getId());
+    }
+
+    private static String sinAcentos(String t) {
+        String s = java.text.Normalizer.normalize(t == null ? "" : t, java.text.Normalizer.Form.NFD);
+        return s.replaceAll("\\p{M}", "").toLowerCase().trim();
+    }
+
+    /** Unidades visibles para el usuario con filtros opcionales por curso, bimestre y texto (sin distinguir acentos). */
+    public List<com.suntur.dto.academico.UnidadResumenDTO> unidadesFiltradas(Usuario u, int año, Integer cursoId,
+                                                                           Integer bimestre, String texto) {
+        java.util.Set<Integer> visibles = idsVisibles(u, año);
+        String q = sinAcentos(texto);
+        return programacionDAO.resumenUnidades(año).stream()
+                .filter(d -> visibles == null || visibles.contains(d.getCursoId()))
+                .filter(d -> cursoId == null || d.getCursoId() == cursoId)
+                .filter(d -> bimestre == null || d.getBimestre() == bimestre)
+                .filter(d -> q.isEmpty() || sinAcentos(d.getTitulo()).contains(q)
+                        || sinAcentos(d.getDescripcion()).contains(q) || sinAcentos(d.getCurso()).contains(q))
+                .toList();
+    }
+
+    /**
+     * Semanas del curso con filtros: bimestre, unidad (semanas con alguna sesión de esa unidad), texto en el tema
+     * de las sesiones y "solo pendientes" (semanas con sesiones sin planificar).
+     */
+    public List<SemanaDTO> semanasFiltradas(int año, int cursoId, Integer bimestre, Integer unidadId, String texto,
+                                           boolean soloPendientes) {
+        String q = sinAcentos(texto);
+        int porSemana = sesionesPorSemana();
+        return semanas(año, cursoId).stream()
+                .filter(s -> bimestre == null || s.getBimestre() == bimestre)
+                .filter(s -> unidadId == null || s.getSesiones().stream().anyMatch(x -> unidadId.equals(x.getUnidadId())))
+                .filter(s -> q.isEmpty() || s.getSesiones().stream().anyMatch(x -> sinAcentos(x.getTitulo()).contains(q)))
+                .filter(s -> !soloPendientes || s.getPlanificadas() < porSemana)
+                .toList();
+    }
+
+    /** Total de sesiones planificadas del curso en el año (para los indicadores). */
+    public long sesionesPlanificadas(int año, int cursoId) {
+        return programacionDAO.listarSesiones(año, cursoId).stream().filter(s -> !esVacio(s.getTitulo())).count();
+    }
+
     // ------------------------------------------------------------------ Sesiones por semana
     public int sesionesPorSemana() {
         return configuracion.entero(ConfiguracionService.SESIONES_SEMANA);

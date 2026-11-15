@@ -1,0 +1,32 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%--
+  Paginador genérico. Variables: pg (objeto Pagina) y pgBase (URL con todos los filtros, sin el parámetro "pag").
+--%>
+<c:set var="ini" value="${pg.pagina - 2 < 1 ? 1 : pg.pagina - 2}"/>
+<c:set var="fin" value="${ini + 4 > pg.totalPaginas ? pg.totalPaginas : ini + 4}"/>
+<c:set var="ini" value="${fin - 4 < 1 ? 1 : fin - 4}"/>
+<nav class="paginacion paginacion-tabla no-imprimir" aria-label="Paginación">
+    <span class="text-muted me-auto">
+        <c:choose>
+            <c:when test="${pg.vacia}">Sin resultados</c:when>
+            <c:otherwise>Mostrando <strong class="text-body">${pg.desde}–${pg.hasta}</strong> de <strong class="text-body">${pg.total}</strong></c:otherwise>
+        </c:choose>
+    </span>
+    <c:if test="${pg.totalPaginas > 1}">
+        <c:choose>
+            <c:when test="${pg.hayAnterior}"><a class="btn btn-sm btn-outline-secondary" href="${pgBase}&amp;pag=${pg.pagina - 1}">Anterior</a></c:when>
+            <c:otherwise><span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Anterior</span></c:otherwise>
+        </c:choose>
+        <c:forEach var="n" begin="${ini}" end="${fin}">
+            <c:choose>
+                <c:when test="${n == pg.pagina}"><span class="btn btn-sm btn-primary" aria-current="page">${n}</span></c:when>
+                <c:otherwise><a class="btn btn-sm btn-outline-secondary" href="${pgBase}&amp;pag=${n}">${n}</a></c:otherwise>
+            </c:choose>
+        </c:forEach>
+        <c:choose>
+            <c:when test="${pg.haySiguiente}"><a class="btn btn-sm btn-outline-secondary" href="${pgBase}&amp;pag=${pg.pagina + 1}">Siguiente</a></c:when>
+            <c:otherwise><span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Siguiente</span></c:otherwise>
+        </c:choose>
+        <span class="text-muted ms-2">Página ${pg.pagina} de ${pg.totalPaginas}</span>
+    </c:if>
+</nav>

@@ -43,6 +43,27 @@ public class ProgramacionDAO extends BaseDAO {
         return s;
     }
 
+    /** Todas las unidades del año con su curso y la cantidad de sesiones y tareas asociadas. */
+    public List<com.suntur.dto.academico.UnidadResumenDTO> resumenUnidades(int año) {
+        return consultar("SELECT u.id, u.curso_id, c.nombre AS curso, u.numero, u.titulo, u.descripcion, u.bimestre, "
+                + "(SELECT COUNT(*) FROM sesion_clase s WHERE s.unidad_id = u.id) AS n_sesiones, "
+                + "(SELECT COUNT(*) FROM tarea t WHERE t.unidad_id = u.id) AS n_tareas "
+                + "FROM unidad_aprendizaje u JOIN curso c ON c.id = u.curso_id WHERE u.anio = ? "
+                + "ORDER BY c.nombre, u.numero", rs -> {
+            com.suntur.dto.academico.UnidadResumenDTO d = new com.suntur.dto.academico.UnidadResumenDTO();
+            d.setId(rs.getInt("id"));
+            d.setCursoId(rs.getInt("curso_id"));
+            d.setCurso(rs.getString("curso"));
+            d.setNumero(rs.getInt("numero"));
+            d.setTitulo(rs.getString("titulo"));
+            d.setDescripcion(rs.getString("descripcion"));
+            d.setBimestre(rs.getInt("bimestre"));
+            d.setSesiones(rs.getInt("n_sesiones"));
+            d.setTareas(rs.getInt("n_tareas"));
+            return d;
+        }, año);
+    }
+
     // ------------------------------------------------------------------ Unidades
     public List<UnidadAprendizaje> listarUnidades(int año, int cursoId) {
         return consultar("SELECT * FROM unidad_aprendizaje WHERE anio = ? AND curso_id = ? ORDER BY numero",

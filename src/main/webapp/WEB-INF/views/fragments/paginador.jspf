@@ -1,0 +1,40 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%--
+  Paginador de Reportes. Variables que espera el que lo incluye:
+    pg        = objeto Pagina de la tabla
+    pgParam   = parámetro de página de esa tabla (pS, pB o pP)
+    pgAncla   = id de la tarjeta, para volver a ella al cambiar de página
+  El resto de tablas conservan su página actual (pS, pB, pP) y el tamaño (tam).
+--%>
+<c:set var="ini" value="${pg.pagina - 2 < 1 ? 1 : pg.pagina - 2}"/>
+<c:set var="fin" value="${ini + 4 > pg.totalPaginas ? pg.totalPaginas : ini + 4}"/>
+<c:set var="ini" value="${fin - 4 < 1 ? 1 : fin - 4}"/>
+<nav class="paginacion paginacion-tabla no-imprimir" aria-label="Paginación">
+    <span class="text-muted me-auto">
+        <c:choose>
+            <c:when test="${pg.vacia}">Sin registros</c:when>
+            <c:otherwise>Mostrando <strong class="text-body">${pg.desde}–${pg.hasta}</strong> de <strong class="text-body">${pg.total}</strong></c:otherwise>
+        </c:choose>
+    </span>
+    <c:if test="${pg.totalPaginas > 1}">
+        <c:forEach var="n" begin="0" end="${fin - ini + 2}">
+            <c:choose>
+                <c:when test="${n == 0}"><c:set var="destino" value="${pg.pagina - 1}"/><c:set var="etq" value="Anterior"/><c:set var="activo" value="${pg.hayAnterior}"/></c:when>
+                <c:when test="${n == fin - ini + 2}"><c:set var="destino" value="${pg.pagina + 1}"/><c:set var="etq" value="Siguiente"/><c:set var="activo" value="${pg.haySiguiente}"/></c:when>
+                <c:otherwise><c:set var="destino" value="${ini + n - 1}"/><c:set var="etq" value="${ini + n - 1}"/><c:set var="activo" value="true"/></c:otherwise>
+            </c:choose>
+            <c:url var="urlPag" value="/reportes">
+                <c:param name="tam" value="${tam}"/>
+                <c:param name="pS" value="${pgParam == 'pS' ? destino : pS}"/>
+                <c:param name="pB" value="${pgParam == 'pB' ? destino : pB}"/>
+                <c:param name="pP" value="${pgParam == 'pP' ? destino : pP}"/>
+            </c:url>
+            <c:choose>
+                <c:when test="${!activo}"><span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true"><c:out value="${etq}"/></span></c:when>
+                <c:when test="${n > 0 && n < fin - ini + 2 && destino == pg.pagina}"><span class="btn btn-sm btn-primary" aria-current="page"><c:out value="${etq}"/></span></c:when>
+                <c:otherwise><a class="btn btn-sm btn-outline-secondary" href="${urlPag}#${pgAncla}"><c:out value="${etq}"/></a></c:otherwise>
+            </c:choose>
+        </c:forEach>
+        <span class="text-muted ms-2">Página ${pg.pagina} de ${pg.totalPaginas}</span>
+    </c:if>
+</nav>

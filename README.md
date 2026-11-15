@@ -30,6 +30,7 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 | **Matrículas** | Registro con **checklist de expediente**, estados, **constancia imprimible**, **cambio de sección** y **promoción masiva** de año. |
 | **Estudiantes** | Búsqueda con filtros, ficha central (matrículas, asistencia y pagos), alta, edición y baja. **Importación masiva desde una plantilla de Excel** (con vista previa y validación) y exportación a Excel. |
 | **Calificaciones** | El docente elige su curso y sección, crea **tareas** por bimestre, califica a sus alumnos y cierra las notas del bimestre, que alimentan la boleta. Solo ve los cursos que tiene asignados. |
+| **Programación y Sesiones** | Unidades de aprendizaje y planificación semanal de sesiones por curso, con filtros (curso, bimestre, unidad, texto, semanas pendientes). El docente solo ve sus cursos. |
 | **Asistencias** | Presente, tardanza, falta o **falta justificada** (con motivo) por sección y fecha; **reporte por rango de fechas** con porcentaje por alumno, alertas de riesgo y exportación a Excel. |
 | **Trámites** | Bandeja central de solicitudes: matrícula y ratificación, traslado, certificado oficial de estudios, constancia de estudios, de conducta y de tercio superior. Flujo con historial, costo, plazo y **documento imprimible** con el logo de la institución. |
 | **Pagos y actividades** | Actividades con monto, cobros generados por sección y registro de pagos. |
@@ -85,8 +86,9 @@ Por defecto se conecta a `localhost:3306` con usuario `root` y sin contraseña. 
 | Administrador | `admin@suntur.edu.pe` | `Admin123` |
 | Docente | `docente@suntur.edu.pe` | `Docente123` |
 
-> Antes de usarlo con datos reales: cambia estas contraseñas y pon `suntur.seed-demo=false`.
-> Los datos de ejemplo (8 estudiantes con notas, asistencia y pagos) se cargan solo si la base está vacía.
+> El usuario Docente existe solo con datos de ejemplo (perfil `h2` o `suntur.seed-demo=true`). Con la instalación por defecto la base arranca limpia, solo con el administrador: **cambia su contraseña** antes de usarlo con datos reales.
+>
+> **Scripts SQL** (carpeta `docs/sql/`): `datos-demo.sql` carga datos de ejemplo de todos los módulos (estudiantes, docentes, roles, trámites, tareas, pagos...) y `limpiar-datos.sql` deja el sistema listo para una implementación real. Las instrucciones están al inicio de cada archivo.
 
 ---
 
@@ -151,7 +153,7 @@ Archivo `src/main/resources/application.properties` (o variables de entorno dond
 |---|---|---|
 | `server.port` | `8080` | Puerto de la aplicación. |
 | `suntur.db.url` / `.user` / `.password` | MySQL local, `root`, vacío | Conexión (variables `SUNTUR_DB_URL`, `SUNTUR_DB_USER`, `SUNTUR_DB_PASSWORD`). |
-| `suntur.seed-demo` | `true` | Carga datos de ejemplo si la base está vacía. Poner `false` en producción. |
+| `suntur.seed-demo` | `false` | Si es `true`, carga unos pocos datos de ejemplo cuando la base está vacía (el perfil `h2` lo activa). Para una demostración completa usa `docs/sql/datos-demo.sql`. |
 | `suntur.anio` | vacío | Fija el año académico. Vacío usa el año marcado como actual. |
 | `suntur.carga-maxima-horas` | `30` | Valor inicial de la carga máxima semanal por docente (después se cambia en Configuración). |
 

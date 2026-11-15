@@ -10,6 +10,8 @@ public enum Modulo {
     MATRICULAS("Matrículas", "/matriculas"),
     TRAMITES("Trámites", "/tramites"),
     NOTAS("Calificaciones", "/notas"),
+    PROGRAMACION("Programación", "/programacion"),
+    SESIONES("Sesiones", "/sesiones"),
     ASISTENCIAS("Asistencias", "/asistencias"),
     PAGOS("Pagos y actividades", "/pagos"),
     REPORTES("Reportes", "/reportes"),
@@ -38,6 +40,8 @@ public enum Modulo {
             case MATRICULAS -> "Matrículas, expedientes, traslados de sección y promoción.";
             case TRAMITES -> "Constancias, certificados, traslados y otras solicitudes.";
             case NOTAS -> "Tareas, calificaciones y cierre de bimestre.";
+            case PROGRAMACION -> "Unidades de aprendizaje de los cursos: crear, ordenar y consultar.";
+            case SESIONES -> "Planificación semanal de sesiones de clase por curso.";
             case ASISTENCIAS -> "Registro diario de asistencia y reportes.";
             case PAGOS -> "Cobros y actividades con costo.";
             case REPORTES -> "Reportes, libretas y exportaciones a Excel.";
