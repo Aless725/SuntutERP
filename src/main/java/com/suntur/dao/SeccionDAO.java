@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Repository;
 
 import com.suntur.config.Conexion;
+import com.suntur.dto.SeccionAforoDTO;
 import com.suntur.model.Seccion;
 
 @Repository
@@ -50,8 +51,8 @@ public class SeccionDAO extends BaseDAO implements CrudDAO<Seccion> {
 
     private static final int VACANTES_POR_DEFECTO = 30;
 
-    private static com.suntur.dto.SeccionAforoDTO mapearAforo(java.sql.ResultSet rs) throws java.sql.SQLException {
-        com.suntur.dto.SeccionAforoDTO d = new com.suntur.dto.SeccionAforoDTO();
+    private static SeccionAforoDTO mapearAforo(java.sql.ResultSet rs) throws java.sql.SQLException {
+        SeccionAforoDTO d = new SeccionAforoDTO();
         d.setId(rs.getInt("id"));
         d.setNivel(rs.getString("nivel"));
         d.setGrado(rs.getInt("grado"));
@@ -67,11 +68,11 @@ public class SeccionDAO extends BaseDAO implements CrudDAO<Seccion> {
           + "FROM seccion s LEFT JOIN seccion_config c ON c.seccion_id = s.id ";
 
     /** Secciones con aforo y matriculados activos del año indicado. */
-    public List<com.suntur.dto.SeccionAforoDTO> listarConAforo(int anio) {
+    public List<SeccionAforoDTO> listarConAforo(int anio) {
         return consultar(SELECT_AFORO + "ORDER BY s.nivel, s.grado, s.nombre", SeccionDAO::mapearAforo, anio);
     }
 
-    public com.suntur.dto.SeccionAforoDTO buscarConAforo(int id, int anio) {
+    public SeccionAforoDTO buscarConAforo(int id, int anio) {
         return uno(SELECT_AFORO + "WHERE s.id = ?", SeccionDAO::mapearAforo, anio, id);
     }
 

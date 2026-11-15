@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Fila de registro de notas: estudiante y su nota (null si aún no tiene). */
 public class NotaDTO {
     private int matriculaId;

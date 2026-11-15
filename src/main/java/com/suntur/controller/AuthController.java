@@ -1,5 +1,10 @@
 package com.suntur.controller;
 
+import java.util.Map;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,12 +13,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.config.AuthInterceptor;
-import com.suntur.facade.NegocioException;
+import com.suntur.config.Modulo;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Usuario;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 
 /** Inicio de sesión, registro y cierre de sesión. */
 @Controller
@@ -34,13 +37,13 @@ public class AuthController {
     @GetMapping("/inicio")
     public String inicio(@RequestParam(required = false) String acceso, HttpServletRequest request) {
         @SuppressWarnings("unchecked")
-        java.util.Map<String, String> permisos =
-                (java.util.Map<String, String>) request.getAttribute(AuthInterceptor.ATR_PERMISOS);
-        com.suntur.config.Modulo destino = com.suntur.config.Modulo.primero(permisos);
+        Map<String, String> permisos =
+                (Map<String, String>) request.getAttribute(AuthInterceptor.ATR_PERMISOS);
+        Modulo destino = Modulo.primero(permisos);
         if (destino == null) {
             return "redirect:/sin-acceso";
         }
-        String sufijo = "denegado".equals(acceso) && destino == com.suntur.config.Modulo.TABLERO ? "?acceso=denegado" : "";
+        String sufijo = "denegado".equals(acceso) && destino == Modulo.TABLERO ? "?acceso=denegado" : "";
         return "redirect:" + destino.getRuta() + sufijo;
     }
 

@@ -1,5 +1,4 @@
 package com.suntur.model;
-
 /** Calificación vigesimal (0-20) por curso y bimestre (tabla nota). */
 public class Nota {
     private int id;

@@ -1,5 +1,4 @@
 package com.suntur.model;
-
 /** Área curricular (tabla curso). */
 public class Curso {
     private int id;

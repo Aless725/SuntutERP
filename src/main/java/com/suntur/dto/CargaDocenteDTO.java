@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Horas semanales asignadas a un docente en un año frente al máximo permitido. */
 public class CargaDocenteDTO {
     private int usuarioId;

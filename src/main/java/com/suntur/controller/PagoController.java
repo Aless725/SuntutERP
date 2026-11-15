@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 
 /** Actividades complementarias y control de pagos (solo ADMIN). */

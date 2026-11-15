@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,8 +15,6 @@ import com.suntur.config.AuthInterceptor;
 import com.suntur.dto.PromedioSeccionDTO;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Seccion;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 public class DashboardController {

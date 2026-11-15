@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Fila de registro de asistencia: estudiante y su estado del día (null si aún no se marca). */
 public class AsistenciaDTO {
     private int matriculaId;

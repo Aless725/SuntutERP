@@ -18,7 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.dto.AsignacionDTO;
 import com.suntur.dto.CoberturaSeccionDTO;
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 
 /** Matriz de asignación Docente x Curso x Sección y edición de las franjas horarias de cada asignación. */

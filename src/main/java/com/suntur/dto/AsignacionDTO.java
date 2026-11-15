@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Docente asignado a un curso en una sección durante un año lectivo. */
 public class AsignacionDTO {
     private int id;

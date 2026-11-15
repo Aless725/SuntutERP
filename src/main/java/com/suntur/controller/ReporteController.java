@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,10 +15,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.dto.MatriculaDTO;
 import com.suntur.dto.PagoDTO;
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 /** Reportes e informes: resumen general, boleta de notas y exportación a CSV. */
 @Controller

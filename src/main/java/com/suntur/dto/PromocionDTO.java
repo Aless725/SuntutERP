@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Una fila de la vista previa de promoción masiva: qué pasaría con cada matrícula del año de origen. */
 public class PromocionDTO {
     public static final String PROMUEVE = "PROMUEVE";

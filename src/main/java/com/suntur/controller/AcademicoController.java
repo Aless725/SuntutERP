@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.suntur.facade.NegocioException;
+import com.suntur.dto.SeccionAforoDTO;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Curso;
 
@@ -103,7 +104,7 @@ public class AcademicoController {
 
     @GetMapping("/secciones/nueva")
     public String seccionNueva(Model model) {
-        model.addAttribute("s", new com.suntur.dto.SeccionAforoDTO());
+        model.addAttribute("s", new SeccionAforoDTO());
         return formSeccion(model, true);
     }
 
@@ -133,7 +134,7 @@ public class AcademicoController {
             ra.addFlashAttribute("ok", id == 0 ? "Sección creada." : "Sección actualizada.");
             return "redirect:/academico/secciones";
         } catch (NegocioException e) {
-            com.suntur.dto.SeccionAforoDTO s = new com.suntur.dto.SeccionAforoDTO();
+            SeccionAforoDTO s = new SeccionAforoDTO();
             s.setId(id);
             s.setNivel(nivel);
             s.setGrado(grado);

@@ -2,6 +2,7 @@ package com.suntur.dao;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Repository;
@@ -48,7 +49,7 @@ public class AnioLectivoDAO extends BaseDAO {
                 a.getAnio(), a.getFechaInicio(), a.getFechaFin(), a.isActual(), a.getEstado());
     }
 
-    public void actualizarFechas(int anio, java.time.LocalDate inicio, java.time.LocalDate fin) {
+    public void actualizarFechas(int anio, LocalDate inicio, LocalDate fin) {
         ejecutar("UPDATE anio_lectivo SET fecha_inicio = ?, fecha_fin = ? WHERE anio = ?", inicio, fin, anio);
     }
 

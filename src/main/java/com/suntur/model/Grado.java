@@ -1,5 +1,4 @@
 package com.suntur.model;
-
 /** Grado del catálogo (tabla grado): por ejemplo Primaria 3°. */
 public class Grado {
     private int id;

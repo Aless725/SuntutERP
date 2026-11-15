@@ -1,6 +1,9 @@
 package com.suntur.controller;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,8 +16,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.dto.MatriculaDTO;
 import com.suntur.dto.PromocionDTO;
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
+import com.suntur.model.AnioLectivo;
 
 /**
  * Módulo de matrícula: registro con checklist de expediente, estados, constancia imprimible,
@@ -163,17 +167,17 @@ public class MatriculaController {
     }
 
     // ------------------------------------------------------------------ Constancia imprimible
-    private static final java.time.format.DateTimeFormatter FECHA_LARGA =
-            java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", java.util.Locale.forLanguageTag("es-PE"));
+    private static final DateTimeFormatter FECHA_LARGA =
+            DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"));
 
     @GetMapping("/{id}/constancia")
     public String constancia(@PathVariable int id, Model model, RedirectAttributes ra) {
         try {
             MatriculaDTO m = facade.constanciaMatricula(id);
-            com.suntur.model.AnioLectivo lectivo = facade.obtenerAnio(m.getAnio());
+            AnioLectivo lectivo = facade.obtenerAnio(m.getAnio());
             model.addAttribute("m", m);
             model.addAttribute("lectivo", lectivo);
-            model.addAttribute("fechaEmision", java.time.LocalDate.now().format(FECHA_LARGA));
+            model.addAttribute("fechaEmision", LocalDate.now().format(FECHA_LARGA));
             model.addAttribute("fechaMatricula", m.getFecha() == null ? "" : m.getFecha().format(FECHA_LARGA));
             model.addAttribute("inicioClases", lectivo.getFechaInicio() == null ? "" : lectivo.getFechaInicio().format(FECHA_LARGA));
             model.addAttribute("finClases", lectivo.getFechaFin() == null ? "" : lectivo.getFechaFin().format(FECHA_LARGA));

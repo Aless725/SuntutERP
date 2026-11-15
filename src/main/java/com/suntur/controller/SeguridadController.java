@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,12 +19,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.config.AuthInterceptor;
 import com.suntur.config.Modulo;
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Rol;
 import com.suntur.model.Usuario;
-
-import jakarta.servlet.http.HttpSession;
 
 /** Seguridad (solo administradores): usuarios, roles y permisos por módulo. */
 @Controller

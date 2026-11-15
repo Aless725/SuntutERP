@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 import com.suntur.config.DatabaseInitializer;
 import com.suntur.dto.BoletaDTO;
 import com.suntur.dto.MatriculaDTO;
-import com.suntur.facade.NegocioException;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Estudiante;
 import com.suntur.model.Seccion;

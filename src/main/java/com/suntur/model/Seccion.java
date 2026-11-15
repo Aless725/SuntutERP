@@ -1,5 +1,4 @@
 package com.suntur.model;
-
 /** Sección de un grado, por ejemplo Primaria 3° A (tabla seccion). */
 public class Seccion {
     private int id;

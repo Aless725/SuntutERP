@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -114,7 +115,7 @@ public class AsignacionDAO extends BaseDAO {
      *
      * @param deseadas asignaciones que deben quedar (clave seccion-curso); las que existían y no están se eliminan
      */
-    public int aplicarMatriz(int anio, java.util.Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
+    public int aplicarMatriz(int anio, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
         return enTransaccion(con -> {
             Map<String, AsignacionDTO> existentes = new HashMap<>();
             for (int seccionId : seccionIds) {

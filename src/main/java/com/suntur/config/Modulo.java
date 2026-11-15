@@ -1,6 +1,7 @@
 package com.suntur.config;
 
 import java.util.Arrays;
+import java.util.Map;
 
 /** Módulos del sistema. Cada uno cubre una ruta base; los permisos se asignan por rol en Seguridad. */
 public enum Modulo {
@@ -28,7 +29,7 @@ public enum Modulo {
     public String getRuta() { return ruta; }
 
     /** Primer módulo (en orden del menú) al que el rol tiene acceso, o null si no tiene ninguno. */
-    public static Modulo primero(java.util.Map<String, String> permisos) {
+    public static Modulo primero(Map<String, String> permisos) {
         if (permisos == null) {
             return null;
         }

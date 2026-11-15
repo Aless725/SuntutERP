@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Fila del listado de estudiantes con su sección del año consultado. */
 public class EstudianteListaDTO {
     private int id;

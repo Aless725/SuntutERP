@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Sección con su aforo (vacantes) y los matriculados activos del año consultado. */
 public class SeccionAforoDTO {
     private int id;

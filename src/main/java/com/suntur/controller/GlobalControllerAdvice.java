@@ -2,6 +2,9 @@ package com.suntur.controller;
 
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,9 +14,6 @@ import com.suntur.config.AuthInterceptor;
 import com.suntur.dao.DaoException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Usuario;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 
 /** Datos comunes a todas las vistas (usuario, permisos del rol y año académico) y errores técnicos. */
 @ControllerAdvice

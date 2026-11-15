@@ -3,6 +3,8 @@ package com.suntur.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,11 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.suntur.facade.NegocioException;
 import com.suntur.config.AuthInterceptor;
+import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 /** Registro de calificaciones por sección, curso y bimestre. */
 @Controller

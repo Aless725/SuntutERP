@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Avance de la asignación docente de una sección: cursos con docente y cursos sin horario definido. */
 public class CoberturaSeccionDTO {
     private final SeccionAforoDTO seccion;

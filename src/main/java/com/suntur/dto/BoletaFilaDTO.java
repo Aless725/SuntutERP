@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Fila de la boleta de notas: un curso con sus cuatro bimestres y su promedio. */
 public class BoletaFilaDTO {
     private String curso;

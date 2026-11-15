@@ -1,5 +1,4 @@
 package com.suntur.model;
-
 /** Usuario del sistema (tabla usuario). Roles: ADMIN y DOCENTE. */
 public class Usuario {
     private int id;

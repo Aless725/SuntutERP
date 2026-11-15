@@ -2,7 +2,9 @@ package com.suntur.dao;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Repository;
 
@@ -87,8 +89,8 @@ public class MatriculaDAO extends BaseDAO {
     }
 
     /** Promedio de todas las notas de cada matrícula vigente del año (null si aún no tiene notas). */
-    public java.util.Map<Integer, Double> promediosPorMatricula(int anio) {
-        java.util.Map<Integer, Double> mapa = new java.util.HashMap<>();
+    public Map<Integer, Double> promediosPorMatricula(int anio) {
+        Map<Integer, Double> mapa = new HashMap<>();
         consultar("SELECT m.id, AVG(n.valor) AS prom FROM matricula m LEFT JOIN nota n ON n.matricula_id = m.id "
                 + "WHERE m.anio = ? AND m.estado <> 'ANULADA' GROUP BY m.id",
                 rs -> { mapa.put(rs.getInt("id"), decimal(rs, "prom")); return null; }, anio);

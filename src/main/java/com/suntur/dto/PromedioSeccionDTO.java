@@ -1,5 +1,4 @@
 package com.suntur.dto;
-
 /** Promedio de notas por sección, para reportes. */
 public class PromedioSeccionDTO {
     private String seccion;
