@@ -13,6 +13,9 @@ public class ResumenDTO {
     private int presentesHoy;
     private int tardanzasHoy;
     private int faltasHoy;
+    private int matriculasEnRevision;
+    private int matriculasObservadas;
+    private int expedientesIncompletos;
 
     public ResumenDTO() {}
 
@@ -34,4 +37,19 @@ public class ResumenDTO {
     public void setTardanzasHoy(int tardanzasHoy) { this.tardanzasHoy = tardanzasHoy; }
     public int getFaltasHoy() { return faltasHoy; }
     public void setFaltasHoy(int faltasHoy) { this.faltasHoy = faltasHoy; }
+    public int getMatriculasEnRevision() { return matriculasEnRevision; }
+    public void setMatriculasEnRevision(int matriculasEnRevision) { this.matriculasEnRevision = matriculasEnRevision; }
+    public int getMatriculasObservadas() { return matriculasObservadas; }
+    public void setMatriculasObservadas(int matriculasObservadas) { this.matriculasObservadas = matriculasObservadas; }
+    public int getExpedientesIncompletos() { return expedientesIncompletos; }
+    public void setExpedientesIncompletos(int expedientesIncompletos) { this.expedientesIncompletos = expedientesIncompletos; }
+
+    /** Alumnos con asistencia registrada hoy (presentes + tardanzas + faltas). */
+    public int getRegistradosHoy() { return presentesHoy + tardanzasHoy + faltasHoy; }
+
+    /** Porcentaje de asistencia de hoy (presentes y tardanzas cuentan como asistió); 0 si no hay registros. */
+    public int getPorcentajeAsistenciaHoy() {
+        int total = getRegistradosHoy();
+        return total == 0 ? 0 : Math.round(100f * (presentesHoy + tardanzasHoy) / total);
+    }
 }

@@ -32,6 +32,10 @@ public class ReporteDAO extends BaseDAO {
         r.setPresentesHoy(asistenciaDelDia(año, hoy, "P"));
         r.setTardanzasHoy(asistenciaDelDia(año, hoy, "T"));
         r.setFaltasHoy(asistenciaDelDia(año, hoy, "F"));
+        r.setMatriculasEnRevision(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado = 'EN_REVISION'", año));
+        r.setMatriculasObservadas(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado = 'OBSERVADA'", año));
+        r.setExpedientesIncompletos(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA' "
+                + "AND (doc_dni = FALSE OR doc_partida = FALSE OR doc_certificado = FALSE)", año));
         return r;
     }
 

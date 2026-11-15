@@ -45,4 +45,12 @@ Años lectivos, catálogo de grados, secciones con aforo, cursos y asignación d
 
 ## Próximos pasos
 
-Mejorar el tablero (dashboard).
+Gráficos de tendencia (matrículas y asistencia por mes) y exportación del tablero.
+
+## 7. Tablero renovado
+
+- Saludo y fecha, y cuatro indicadores: estudiantes activos, matrículas del año (activas / en revisión / observadas), vacantes disponibles y monto por cobrar.
+- **Asistencia de hoy:** porcentaje y barra apilada de presentes, tardanzas y faltas, con leyenda y conteos.
+- **Requiere atención:** expedientes incompletos, matrículas observadas, secciones sin vacantes, pagos por cobrar y asistencia sin registrar, cada uno con enlace a su módulo (según permisos).
+- **Ocupación de aforo** y **promedio de notas por sección** como barras, con la línea del mínimo aprobatorio (11).
+- Los docentes ven solo sus secciones. Diseño responsivo.

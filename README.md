@@ -25,7 +25,7 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 
 | Módulo | Qué permite |
 |---|---|
-| **Tablero** | Indicadores del año, asistencia del día y promedio por sección. |
+| **Tablero** | Indicadores del año, asistencia de hoy con porcentaje, lista de **pendientes** (expedientes, observadas, secciones llenas, pagos), ocupación de aforo y promedio de notas por sección. |
 | **Matrículas** | Registro con **checklist de expediente**, estados, **constancia imprimible**, **cambio de sección** y **promoción masiva** de año. |
 | **Estudiantes** | Búsqueda con filtros, ficha central (matrículas, asistencia y pagos), alta, edición y baja. |
 | **Calificaciones** | Notas de 0 a 20 por sección, curso y bimestre, con boleta imprimible. |
@@ -197,4 +197,4 @@ Pruebas de integración de la fachada sobre H2: matrícula, notas, boleta, asist
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): estructura de paquetes y convenciones.
 - [`docs/PLAN_MEJORA.md`](docs/PLAN_MEJORA.md): plan por fases.
 
-**Pendiente:** protección CSRF, bloqueo por intentos fallidos de acceso, notas literales de primaria (AD/A/B/C), envío de boletas a los apoderados, tablero mejorado y despliegue como WAR en un Tomcat externo.
+**Pendiente:** protección CSRF, bloqueo por intentos fallidos de acceso, notas literales de primaria (AD/A/B/C), envío de boletas a los apoderados y despliegue como WAR en un Tomcat externo.

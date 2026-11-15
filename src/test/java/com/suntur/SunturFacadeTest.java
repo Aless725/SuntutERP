@@ -106,6 +106,9 @@ class SunturFacadeTest {
         int matId = facade.matricular(estId, primeraA.getId(), año, true, false, false, "Trae los papeles el lunes");
         MatriculaDTO mat = facade.obtenerMatricula(matId);
         assertEquals("EN_REVISION", mat.getEstado());
+        // El tablero cuenta los expedientes pendientes
+        assertTrue(facade.resumen(año).getMatriculasEnRevision() >= 1);
+        assertTrue(facade.resumen(año).getExpedientesIncompletos() >= 1);
         assertEquals("Partida de nacimiento, Ficha única / Certificado de estudios", mat.getFaltantes());
         assertThrows(NegocioException.class, () -> facade.constanciaMatricula(matId));
 
