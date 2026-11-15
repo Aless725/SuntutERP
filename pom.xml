@@ -1,28 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
-		<relativePath/>
+		<version>3.3.5</version> <!-- Versión estable corregida -->
+		<relativePath />
 	</parent>
+	
 	<groupId>com.suntur</groupId>
 	<artifactId>Suntur</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
 	<name>Suntur ERP</name>
 	<description>Sistema de gestión académica y administrativa - I.E. San José Marello N° 1220</description>
+	
 	<properties>
 		<java.version>21</java.version>
 	</properties>
+	
 	<dependencies>
-		<!-- Spring MVC (patrón MVC) -->
+		<!-- Spring Web (incluye el ErrorController que buscas y el patrón MVC) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc</artifactId>
+			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
+
 		<!-- Java Server Pages + JSTL -->
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
@@ -36,11 +42,13 @@
 			<groupId>org.glassfish.web</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 		</dependency>
+
 		<!-- Hash de contraseñas (BCrypt) -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-crypto</artifactId>
 		</dependency>
+
 		<!-- Base de datos: MySQL (principal) y H2 (modo demo sin instalar nada) -->
 		<dependency>
 			<groupId>com.mysql</groupId>
@@ -52,6 +60,7 @@
 			<artifactId>h2</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+
 		<!-- Para desplegar el WAR en un Tomcat externo -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -59,9 +68,10 @@
 			<scope>provided</scope>
 		</dependency>
 
+		<!-- Dependencias para Testing (Corregido) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

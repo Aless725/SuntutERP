@@ -5,8 +5,8 @@
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
 <div class="no-imprimir mb-3 d-flex gap-2">
-    <button type="button" class="btn btn-primary" data-imprimir>Imprimir boleta</button>
-    <a class="btn btn-outline-secondary" href="${ctx}/reportes">Volver</a>
+    <button type="button" class="btn btn-primary" data-imprimir><span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimir boleta</button>
+    <a class="btn btn-outline-secondary" href="${ctx}/reportes"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver</a>
 </div>
 
 <div class="boleta-titulo">
@@ -45,6 +45,6 @@
         </table>
     </div>
 </div>
-<p class="small mt-2">Escala vigesimal (0-20). Las notas menores a 11 se resaltan en guinda.</p>
+<p class="small text-muted mt-2">Escala vigesimal (0-20). Las notas menores a 11 se resaltan en rojo.</p>
 
 <%@ include file="/WEB-INF/views/fragments/footer.jspf" %>

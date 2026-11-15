@@ -10,7 +10,7 @@
             <div class="col-md-4">
                 <label class="form-label" for="seccionId">Sección</label>
                 <select class="form-select" id="seccionId" name="seccionId" required>
-                    <option value="">Selecciona</option>
+                    <option value="">Seleccione</option>
                     <c:forEach var="s" items="${secciones}">
                         <option value="${s.id}" ${s.id == seccionId ? 'selected' : ''}><c:out value="${s.etiqueta}"/></option>
                     </c:forEach>
@@ -19,7 +19,7 @@
             <div class="col-md-4">
                 <label class="form-label" for="cursoId">Curso</label>
                 <select class="form-select" id="cursoId" name="cursoId" required>
-                    <option value="">Selecciona</option>
+                    <option value="">Seleccione</option>
                     <c:forEach var="c" items="${cursos}">
                         <option value="${c.id}" ${c.id == cursoId ? 'selected' : ''}><c:out value="${c.nombre}"/></option>
                     </c:forEach>
@@ -33,7 +33,7 @@
                     </c:forEach>
                 </select>
             </div>
-            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Cargar</button></div>
+            <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Cargar</button></div>
         </form>
     </div>
 </div>
@@ -44,6 +44,7 @@
         <input type="hidden" name="cursoId" value="${cursoId}">
         <input type="hidden" name="bimestre" value="${bimestre}">
         <div class="card">
+            <div class="card-header"><span class="text-muted small" id="resumenNotas" aria-live="polite"></span></div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead><tr><th style="width:60px">N°</th><th>Estudiante</th><th style="width:140px">Nota (0-20)</th></tr></thead>
@@ -61,7 +62,7 @@
                 </table>
             </div>
         </div>
-        <c:if test="${not empty filas}"><button class="btn btn-primary mt-3" type="submit">Guardar notas</button></c:if>
+        <c:if test="${not empty filas}"><button class="btn btn-primary mt-3" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar notas</button></c:if>
     </form>
 </c:if>
 

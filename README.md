@@ -18,7 +18,7 @@ Curso: Desarrollo Web Integrado – UTP. Entrega: *Diseño e Implementación* (F
 
 ## Tecnologías
 
-Java 21 · Spring Boot (Spring MVC) · JSP + JSTL · JDBC con patrón DAO · MySQL 8 (H2 opcional para pruebas) · Bootstrap 5 (incluido localmente) + CSS propio · BCrypt para contraseñas.
+Java 21 · Spring Boot (Spring MVC) · JSP + JSTL · JDBC con patrón DAO · MySQL 8 (H2 opcional para pruebas) · Bootstrap 5 (incluido localmente) + CSS propio (design system Flow 1.0: Titillium Web e iconos Material Symbols desde Google Fonts) · BCrypt para contraseñas.
 
 ## Cómo ejecutarlo
 
@@ -65,14 +65,48 @@ src/main/java/com/suntur
 ├── model/                      Entidades (una por tabla)
 └── dto/                        Objetos de transferencia para pantallas y reportes (patrón DTO)
 src/main/webapp/WEB-INF/views   V del MVC: páginas JSP
-src/main/resources/static       CSS (Bootstrap + suntur.css) y JS
+src/main/resources/static       CSS (Bootstrap + suntur.css) y JS; fuentes/iconos en fragments/head.jspf
 src/main/resources/db           schema.sql
 ```
 
 ## Paleta (colores planos, sin degradados)
 
-Blanco `#FFFFFF` · Guinda `#7A1631` (oscuro `#5C0F24`) · Amarillo `#F4C20D`. Definidos como variables en `static/css/suntur.css`.
+Flow 1.0 (colores planos, sin degradados): fondo `#FFFFFF`, superficie `#F9F9F8`, borde `#E5E5E5`, texto `#191919`, acento morado `#7C3AED` (hover `#6D28D9`, suave `#F3E8FF`). Definidos como variables `--su-*` en `static/css/suntur.css`.
 
 ## Alcance y mejoras pendientes
 
 Es un desarrollo básico funcional. Queda fuera por ahora: protección CSRF, bloqueo por intentos fallidos de acceso, administración de usuarios desde la interfaz, notas literales de primaria (AD/A/B/C), envío de boletas a padres y despliegue como WAR en un Tomcat externo.
+
+## Seguridad, roles y alcance por sección
+
+- **Seguridad › Usuarios**: crear y editar cuentas, asignar rol, activar o desactivar y asignar secciones.
+- **Seguridad › Roles y permisos**: crear roles con un nivel por módulo (*Sin acceso*, *Lectura*, *Edición*) y elegir si el rol ve **todas las secciones** o solo las asignadas.
+- Los roles `ADMIN` (todo, todas las secciones) y `DOCENTE` (solo sus secciones) vienen preconfigurados.
+- Los permisos se leen de la base en cada petición: un cambio aplica de inmediato.
+- Protecciones: nadie puede desactivarse ni quitarse su propio rol, y siempre debe quedar un administrador activo.
+
+**Actualizar una base de datos existente** (creada antes de Flow 1.0 y Seguridad): para crear roles propios, quita la restricción fija de roles:
+```
+-- MySQL 8.0.16+
+ALTER TABLE usuario DROP CHECK ck_usuario_rol;
+-- H2
+ALTER TABLE usuario DROP CONSTRAINT ck_usuario_rol;
+```
+Al reiniciar, la aplicación crea las tablas `rol`, `rol_permiso` y `docente_seccion`, y carga los roles base si están vacías.
+
+**Limitaciones conocidas**: el filtro por *curso* muestra alumnos con notas registradas en ese curso durante el año. Los pagos no se limitan por sección.
+
+## Ficha central de estudiantes y docentes
+
+- `/estudiantes/{id}`: ficha con datos, historial de matrículas (con boleta), asistencia del año y pagos (si el rol tiene PAGOS). El filtro de estado permite ver inactivos y reactivarlos.
+- `/docentes`: directorio del personal; la ficha edita DNI, teléfono, especialidad, fecha de ingreso, dirección y secciones asignadas. Requiere el módulo DOCENTES (el rol ADMIN siempre lo tiene).
+- Tabla nueva `perfil_docente` (además de `rol`, `rol_permiso`, `docente_seccion`). Los roles existentes no tienen DOCENTES: asígnelo desde Seguridad > Roles.
+
+## Estructura académica (Fase 1)
+
+Módulo **Estructura académica** (Administración): años lectivos, grados, secciones con aforo, cursos y matriz de asignación de docentes con validación de carga máxima y cruces de horario. Detalle técnico en `docs/PLAN_MEJORA.md`.
+
+- Tablas nuevas (se crean solas al iniciar): `anio_lectivo`, `grado`, `seccion_config`, `asignacion_docente`, `asignacion_horario`. Al primer arranque se siembran los grados y el año lectivo actual.
+- Carga máxima semanal por docente: `suntur.carga-maxima-horas` (30 por defecto).
+- Los roles existentes no tienen el módulo; asígnelo en Seguridad > Roles (ADMIN siempre lo tiene).
+- Si `suntur.anio` está definido, ese valor manda sobre el año marcado como actual.

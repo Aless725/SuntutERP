@@ -50,7 +50,7 @@ public class PagoDAO extends BaseDAO {
         return ejecutar(
                 "INSERT INTO pago(matricula_id, actividad_id, monto, estado) "
               + "SELECT m.id, a.id, a.monto, 'PENDIENTE' FROM matricula m CROSS JOIN actividad a "
-              + "WHERE a.id = ? AND m.seccion_id = ? AND m.anio = ? AND m.estado = 'ACTIVA' "
+              + "WHERE a.id = ? AND m.seccion_id = ? AND m.anio = ? AND m.estado <> 'ANULADA' "
               + "AND NOT EXISTS (SELECT 1 FROM pago p WHERE p.matricula_id = m.id AND p.actividad_id = a.id)",
                 actividadId, seccionId, anio);
     }
@@ -59,5 +59,27 @@ public class PagoDAO extends BaseDAO {
     public boolean marcarPagado(int pagoId, LocalDate fecha) {
         return ejecutar("UPDATE pago SET estado = 'PAGADO', fecha_pago = ? WHERE id = ? AND estado = 'PENDIENTE'",
                 fecha, pagoId) > 0;
+    }
+
+    /** Todos los pagos de un estudiante, de cualquier año. */
+    public List<PagoDTO> listarPorEstudiante(int estudianteId) {
+        return consultar("SELECT p.id, p.monto, p.estado, p.fecha_pago, a.nombre AS actividad, "
+                + "e.apellidos, e.nombres, s.nivel, s.grado, s.nombre AS seccion_nombre "
+                + "FROM pago p "
+                + "JOIN matricula m ON m.id = p.matricula_id "
+                + "JOIN estudiante e ON e.id = m.estudiante_id "
+                + "JOIN seccion s ON s.id = m.seccion_id "
+                + "JOIN actividad a ON a.id = p.actividad_id "
+                + "WHERE e.id = ? ORDER BY m.anio DESC, p.id", rs -> {
+            PagoDTO d = new PagoDTO();
+            d.setId(rs.getInt("id"));
+            d.setMonto(rs.getBigDecimal("monto"));
+            d.setEstado(rs.getString("estado"));
+            d.setFechaPago(fecha(rs, "fecha_pago"));
+            d.setActividad(rs.getString("actividad"));
+            d.setEstudiante(rs.getString("apellidos") + ", " + rs.getString("nombres"));
+            d.setSeccion(rs.getString("nivel") + " " + rs.getInt("grado") + "° " + rs.getString("seccion_nombre"));
+            return d;
+        }, estudianteId);
     }
 }

@@ -5,7 +5,7 @@
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
 <div class="card">
-    <div class="card-header">Datos del estudiante</div>
+    <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">badge</span>Datos del estudiante</div>
     <div class="card-body">
         <form method="post" action="${ctx}/estudiantes/guardar">
             <input type="hidden" name="id" value="${e.id}">
@@ -40,7 +40,7 @@
                 </div>
             </div>
             <div class="mt-4 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Guardar</button>
+                <button class="btn btn-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar</button>
                 <a class="btn btn-outline-secondary" href="${ctx}/estudiantes">Cancelar</a>
             </div>
         </form>

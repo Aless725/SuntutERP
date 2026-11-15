@@ -1,0 +1,8 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<nav class="subnav" aria-label="Submódulos de estructura académica">
+    <a class="${sub == 'anios' ? 'activo' : ''}" href="${ctx}/academico/anios">Años lectivos</a>
+    <a class="${sub == 'grados' ? 'activo' : ''}" href="${ctx}/academico/grados">Grados</a>
+    <a class="${sub == 'secciones' ? 'activo' : ''}" href="${ctx}/academico/secciones">Secciones y aforo</a>
+    <a class="${sub == 'cursos' ? 'activo' : ''}" href="${ctx}/academico/cursos">Cursos</a>
+    <a class="${sub == 'asignaciones' ? 'activo' : ''}" href="${ctx}/academico/asignaciones">Asignación docente</a>
+</nav>

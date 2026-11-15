@@ -1,7 +1,15 @@
 package com.suntur.config;
 
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import com.suntur.facade.SunturFacade;
 import com.suntur.model.Usuario;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,12 +17,32 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /**
- * Protege todas las rutas: exige sesión iniciada y aplica los permisos por rol.
- * ADMIN accede a todo. DOCENTE solo a tablero, notas, asistencias, reportes y la lista de estudiantes.
+ * Protege todas las rutas: exige sesión activa, aplica el permiso del rol sobre cada módulo
+ * (LECTURA / EDICION) y limita a los roles sin alcance total a sus secciones asignadas.
+ * Usuario, permisos y secciones se leen de la base en cada petición: un cambio en Seguridad
+ * surte efecto de inmediato, sin volver a iniciar sesión.
  */
 public class AuthInterceptor implements HandlerInterceptor {
 
     public static final String SESION_USUARIO = "usuario";
+    public static final String ATR_PERMISOS = "permisos";
+    public static final String ATR_SECCIONES = "seccionesPermitidas";
+
+    private static final Pattern ID_ESTUDIANTE = Pattern.compile("^/estudiantes/(\\d+)(/.*)?$");
+    private static final Pattern ID_MATRICULA = Pattern.compile("^/(?:matriculas|reportes/boleta)/(\\d+)(/.*)?$");
+    private static final Pattern ALTA_O_EDICION = Pattern.compile(".*/(nuevo|nueva|editar)$");
+
+    private final SunturFacade facade;
+
+    public AuthInterceptor(SunturFacade facade) {
+        this.facade = facade;
+    }
+
+    /** Secciones visibles para el usuario de la petición actual; null = todas. */
+    @SuppressWarnings("unchecked")
+    public static Set<Integer> permitidas(HttpServletRequest request) {
+        return (Set<Integer>) request.getAttribute(ATR_SECCIONES);
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -22,25 +50,77 @@ public class AuthInterceptor implements HandlerInterceptor {
         String ctx = request.getContextPath();
         String ruta = request.getRequestURI().substring(ctx.length());
         HttpSession sesion = request.getSession(false);
-        Usuario usuario = sesion == null ? null : (Usuario) sesion.getAttribute(SESION_USUARIO);
-
-        if (usuario == null) {
+        Usuario enSesion = sesion == null ? null : (Usuario) sesion.getAttribute(SESION_USUARIO);
+        if (enSesion == null) {
             response.sendRedirect(ctx + "/login");
             return false;
         }
-        if (!usuario.isAdmin() && esSoloAdmin(ruta, request.getMethod())) {
-            response.sendRedirect(ctx + "/dashboard?acceso=denegado");
+
+        Usuario usuario = facade.usuarioVigente(enSesion.getId());
+        if (usuario == null) {
+            sesion.invalidate();
+            response.sendRedirect(ctx + "/login");
             return false;
+        }
+        sesion.setAttribute(SESION_USUARIO, usuario);
+
+        Map<String, String> permisos = facade.permisosDe(usuario.getRol());
+        request.setAttribute(ATR_PERMISOS, permisos);
+
+        Modulo modulo = Modulo.de(ruta);
+        if (modulo != null) {
+            String metodo = request.getMethod();
+            boolean lectura = "GET".equals(metodo) || "HEAD".equals(metodo);
+            boolean requiereEdicion = !lectura || ALTA_O_EDICION.matcher(ruta).matches();
+            String nivel = permisos.get(modulo.name());
+            if (nivel == null || (requiereEdicion && !"EDICION".equals(nivel))) {
+                return denegar(response, ctx, ruta);
+            }
+        }
+
+        Set<Integer> secciones = facade.alcanceSecciones(usuario);
+        request.setAttribute(ATR_SECCIONES, secciones);
+        if (secciones != null && !dentroDeSecciones(request, ruta, secciones)) {
+            return denegar(response, ctx, ruta);
         }
         return true;
     }
 
-    private boolean esSoloAdmin(String ruta, String metodo) {
-        if (ruta.startsWith("/matriculas") || ruta.startsWith("/pagos") || ruta.startsWith("/reportes/pagos")) {
-            return true;
+    /** Valida que la petición solo toque secciones, alumnos o matrículas permitidos al usuario. */
+    private boolean dentroDeSecciones(HttpServletRequest request, String ruta, Set<Integer> permitidas) {
+        String seccion = request.getParameter("seccionId");
+        if (seccion != null && !seccion.isBlank()
+                && (!esEntero(seccion) || !permitidas.contains(Integer.parseInt(seccion.trim())))) {
+            return false;
         }
-        // Estudiantes: el docente solo puede consultar el listado.
-        return ruta.startsWith("/estudiantes")
-                && (!"GET".equals(metodo) || ruta.contains("/nuevo") || ruta.contains("/editar"));
+        if ("POST".equals(request.getMethod()) && ruta.matches("^/(notas|asistencias)/guardar$")) {
+            for (String nombre : Collections.list(request.getParameterNames())) {
+                if (nombre.startsWith("nota_") || nombre.startsWith("asis_")) {
+                    String id = nombre.substring(nombre.indexOf('_') + 1);
+                    if (!esEntero(id) || !facade.matriculaEnSecciones(Integer.parseInt(id), permitidas)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        Matcher m = ID_ESTUDIANTE.matcher(ruta);
+        if (m.matches()) {
+            return facade.estudianteEnSecciones(Integer.parseInt(m.group(1)), permitidas);
+        }
+        m = ID_MATRICULA.matcher(ruta);
+        if (m.matches()) {
+            return facade.matriculaEnSecciones(Integer.parseInt(m.group(1)), permitidas);
+        }
+        return true;
+    }
+
+    private static boolean esEntero(String s) {
+        return s.trim().matches("\\d{1,9}");
+    }
+
+    private boolean denegar(HttpServletResponse response, String ctx, String ruta) throws IOException {
+        // /inicio lleva al primer módulo permitido (o a /sin-acceso), sin bucles ni páginas 403 en blanco.
+        response.sendRedirect(ctx + "/inicio?acceso=denegado");
+        return false;
     }
 }

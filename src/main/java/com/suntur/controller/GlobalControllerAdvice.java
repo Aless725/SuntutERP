@@ -1,5 +1,7 @@
 package com.suntur.controller;
 
+import java.util.Map;
+
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,9 +12,10 @@ import com.suntur.dao.DaoException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Usuario;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-/** Datos comunes a todas las vistas (usuario en sesión y año académico) y manejo de errores técnicos. */
+/** Datos comunes a todas las vistas (usuario, permisos del rol y año académico) y errores técnicos. */
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
@@ -25,6 +28,13 @@ public class GlobalControllerAdvice {
     @ModelAttribute("usuarioActual")
     public Usuario usuarioActual(HttpSession sesion) {
         return (Usuario) sesion.getAttribute(AuthInterceptor.SESION_USUARIO);
+    }
+
+    /** Módulo -> LECTURA | EDICION para el rol del usuario actual. Controla el menú y los botones. */
+    @ModelAttribute("permisos")
+    public Map<String, String> permisos(HttpServletRequest request) {
+        Object p = request.getAttribute(AuthInterceptor.ATR_PERMISOS);
+        return p == null ? Map.of() : (Map<String, String>) p;
     }
 
     @ModelAttribute("anioActual")

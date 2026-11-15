@@ -6,7 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -18,6 +20,11 @@ import org.springframework.stereotype.Component;
 import com.suntur.dao.ActividadDAO;
 import com.suntur.dao.AsistenciaDAO;
 import com.suntur.dao.CursoDAO;
+import com.suntur.dao.AnioLectivoDAO;
+import com.suntur.dao.GradoDAO;
+import com.suntur.dao.DocenteSeccionDAO;
+import com.suntur.model.AnioLectivo;
+import com.suntur.dao.RolDAO;
 import com.suntur.dao.EstudianteDAO;
 import com.suntur.dao.MatriculaDAO;
 import com.suntur.dao.NotaDAO;
@@ -29,6 +36,7 @@ import com.suntur.model.Actividad;
 import com.suntur.model.Curso;
 import com.suntur.model.Estudiante;
 import com.suntur.model.Matricula;
+import com.suntur.model.Rol;
 import com.suntur.model.Seccion;
 import com.suntur.model.Usuario;
 
@@ -54,13 +62,19 @@ public class DatabaseInitializer implements ApplicationRunner {
     private final NotaDAO notaDAO;
     private final AsistenciaDAO asistenciaDAO;
     private final PagoDAO pagoDAO;
+    private final RolDAO rolDAO;
+    private final DocenteSeccionDAO docenteSeccionDAO;
+    private final GradoDAO gradoDAO;
+    private final AnioLectivoDAO anioLectivoDAO;
     private final SunturFacade facade;
     private final boolean sembrarDemo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public DatabaseInitializer(Conexion cn, UsuarioDAO usuarioDAO, SeccionDAO seccionDAO, CursoDAO cursoDAO,
                                ActividadDAO actividadDAO, EstudianteDAO estudianteDAO, MatriculaDAO matriculaDAO,
-                               NotaDAO notaDAO, AsistenciaDAO asistenciaDAO, PagoDAO pagoDAO, SunturFacade facade,
+                               NotaDAO notaDAO, AsistenciaDAO asistenciaDAO, PagoDAO pagoDAO, RolDAO rolDAO,
+                               DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AnioLectivoDAO anioLectivoDAO,
+                               SunturFacade facade,
                                @Value("${suntur.seed-demo:false}") boolean sembrarDemo) {
         this.cn = cn;
         this.usuarioDAO = usuarioDAO;
@@ -73,6 +87,10 @@ public class DatabaseInitializer implements ApplicationRunner {
         this.asistenciaDAO = asistenciaDAO;
         this.pagoDAO = pagoDAO;
         this.facade = facade;
+        this.rolDAO = rolDAO;
+        this.docenteSeccionDAO = docenteSeccionDAO;
+        this.gradoDAO = gradoDAO;
+        this.anioLectivoDAO = anioLectivoDAO;
         this.sembrarDemo = sembrarDemo;
     }
 
@@ -104,9 +122,46 @@ public class DatabaseInitializer implements ApplicationRunner {
                 }
             }
         }
+        migrarMatricula();
+    }
+
+    /**
+     * Migración idempotente para bases creadas antes del checklist de expediente: agrega columnas, amplía el
+     * estado y cambia la restricción. Cada paso es tolerante: si ya se aplicó (o el motor no soporta esa
+     * sintaxis) el error se ignora, porque se prueban las variantes de MySQL y H2.
+     */
+    private void migrarMatricula() throws Exception {
+        try (Connection con = cn.getConnection(); Statement st = con.createStatement()) {
+            boolean columnasNuevas = intentar(st, "ALTER TABLE matricula ADD COLUMN doc_dni BOOLEAN NOT NULL DEFAULT FALSE");
+            intentar(st, "ALTER TABLE matricula ADD COLUMN doc_partida BOOLEAN NOT NULL DEFAULT FALSE");
+            intentar(st, "ALTER TABLE matricula ADD COLUMN doc_certificado BOOLEAN NOT NULL DEFAULT FALSE");
+            intentar(st, "ALTER TABLE matricula ADD COLUMN observacion VARCHAR(250)");
+            if (columnasNuevas) {
+                // Las matrículas anteriores al checklist se dan por documentadas.
+                intentar(st, "UPDATE matricula SET doc_dni = TRUE, doc_partida = TRUE, doc_certificado = TRUE WHERE estado = 'ACTIVA'");
+            }
+            if (!intentar(st, "ALTER TABLE matricula MODIFY COLUMN estado VARCHAR(15) NOT NULL DEFAULT 'ACTIVA'")) {
+                intentar(st, "ALTER TABLE matricula ALTER COLUMN estado VARCHAR(15) NOT NULL DEFAULT 'ACTIVA'");
+            }
+            if (!intentar(st, "ALTER TABLE matricula DROP CHECK ck_matricula_estado")) {
+                intentar(st, "ALTER TABLE matricula DROP CONSTRAINT ck_matricula_estado");
+            }
+            intentar(st, "ALTER TABLE matricula ADD CONSTRAINT ck_matricula_estado_v2 "
+                    + "CHECK (estado IN ('ACTIVA', 'EN_REVISION', 'OBSERVADA', 'ANULADA'))");
+        }
+    }
+
+    private static boolean intentar(Statement st, String sql) {
+        try {
+            st.execute(sql);
+            return true;
+        } catch (java.sql.SQLException e) {
+            return false;
+        }
     }
 
     private void sembrarBase() {
+        sembrarRoles();
         if (usuarioDAO.contar() == 0) {
             usuarioDAO.registrar(usuario("Administrador", "Suntur", ADMIN_CORREO, ADMIN_CLAVE, "ADMIN"));
         }
@@ -120,6 +175,23 @@ public class DatabaseInitializer implements ApplicationRunner {
                 crearSeccion("Secundaria", grado, "B");
             }
             crearSeccion("Secundaria", 5, "A"); // 21 secciones en total
+        }
+        if (gradoDAO.contar() == 0) {
+            for (int g = 1; g <= 6; g++) {
+                gradoDAO.insertar("Primaria", g);
+            }
+            for (int g = 1; g <= 5; g++) {
+                gradoDAO.insertar("Secundaria", g);
+            }
+        }
+        if (anioLectivoDAO.contar() == 0) {
+            int anio = facade.anioActual();
+            AnioLectivo lectivo = new AnioLectivo();
+            lectivo.setAnio(anio);
+            lectivo.setFechaInicio(LocalDate.of(anio, 3, 1));
+            lectivo.setFechaFin(LocalDate.of(anio, 12, 20));
+            lectivo.setActual(true);
+            anioLectivoDAO.insertar(lectivo);
         }
         if (cursoDAO.contar() == 0) {
             for (String nombre : List.of("Matemática", "Comunicación", "Ciencia y Tecnología", "Personal Social",
@@ -137,7 +209,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     }
 
     private void sembrarDemo() {
-        usuarioDAO.registrar(usuario("Lucía", "Paredes Soto", DOCENTE_CORREO, DOCENTE_CLAVE, "DOCENTE"));
+        int docenteId = usuarioDAO.registrar(usuario("Lucía", "Paredes Soto", DOCENTE_CORREO, DOCENTE_CLAVE, "DOCENTE"));
 
         String[][] alumnos = {
             {"71234501", "Camila", "Quispe Huamán"}, {"71234502", "Diego", "Ramos Flores"},
@@ -146,6 +218,8 @@ public class DatabaseInitializer implements ApplicationRunner {
             {"71234507", "Luciana", "Chávez Ortiz"}, {"71234508", "Andrés", "Medina Cruz"}};
         List<Seccion> secciones = seccionDAO.listar();
         int anio = facade.anioActual();
+        // La docente de ejemplo solo ve la primera sección.
+        docenteSeccionDAO.reemplazar(docenteId, List.of(secciones.get(0).getId()));
         // Los primeros 5 alumnos van a la primera sección y el resto a la segunda.
         for (int i = 0; i < alumnos.length; i++) {
             Estudiante e = new Estudiante();
@@ -163,6 +237,11 @@ public class DatabaseInitializer implements ApplicationRunner {
             m.setSeccionId(secciones.get(i < 5 ? 0 : 1).getId());
             m.setAnio(anio);
             m.setFecha(LocalDate.now());
+            m.setDocDni(true);
+            m.setDocPartida(i != 2 && i != 5);
+            m.setDocCertificado(i != 5);
+            m.setEstado(i == 2 ? Matricula.EN_REVISION : (i == 5 ? Matricula.OBSERVADA : Matricula.ACTIVA));
+            m.setObservacion(i == 5 ? "Falta partida y certificado de estudios del colegio anterior." : null);
             int matId = matriculaDAO.registrar(m);
 
             List<Curso> cursos = cursoDAO.listar();
@@ -174,6 +253,37 @@ public class DatabaseInitializer implements ApplicationRunner {
         Actividad paseo = actividadDAO.listar().stream().filter(a -> a.getNombre().startsWith("Paseo")).findFirst().orElseThrow();
         pagoDAO.asignarASeccion(paseo.getId(), secciones.get(0).getId(), anio);
         pagoDAO.listar(anio, "PENDIENTE").stream().limit(2).forEach(p -> pagoDAO.marcarPagado(p.getId(), LocalDate.now()));
+    }
+
+    /** Roles base: ADMIN (todo y todas las secciones) y DOCENTE (solo sus secciones). */
+    private void sembrarRoles() {
+        if (rolDAO.contar() > 0) {
+            return;
+        }
+        Rol admin = new Rol();
+        admin.setCodigo("ADMIN");
+        admin.setNombre("Administrador");
+        admin.setDescripcion("Acceso total al sistema y a todas las secciones");
+        admin.setTotalSecciones(true);
+        rolDAO.guardar(admin, true);
+        Map<String, String> permisosAdmin = new LinkedHashMap<>();
+        for (Modulo m : Modulo.values()) {
+            permisosAdmin.put(m.name(), "EDICION");
+        }
+        rolDAO.reemplazarPermisos("ADMIN", permisosAdmin);
+
+        Rol docente = new Rol();
+        docente.setCodigo("DOCENTE");
+        docente.setNombre("Docente");
+        docente.setDescripcion("Registra notas y asistencia solo de sus secciones asignadas");
+        docente.setTotalSecciones(false);
+        rolDAO.guardar(docente, true);
+        Map<String, String> permisosDocente = new LinkedHashMap<>();
+        permisosDocente.put("TABLERO", "LECTURA");
+        permisosDocente.put("ESTUDIANTES", "LECTURA");
+        permisosDocente.put("NOTAS", "EDICION");
+        permisosDocente.put("ASISTENCIAS", "EDICION");
+        rolDAO.reemplazarPermisos("DOCENTE", permisosDocente);
     }
 
     private Usuario usuario(String nombres, String apellidos, String correo, String clave, String rol) {

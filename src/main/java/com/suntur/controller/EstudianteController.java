@@ -1,6 +1,8 @@
 package com.suntur.controller;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -12,14 +14,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.suntur.config.AuthInterceptor;
+import com.suntur.dto.EstudianteListaDTO;
 import com.suntur.facade.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.Estudiante;
 
-/** Módulo de estudiantes: listado, búsqueda, alta, edición y baja lógica. */
+import jakarta.servlet.http.HttpServletRequest;
+
+/** Módulo de estudiantes: directorio con filtros por año, sección y curso; alta, edición y baja lógica. */
 @Controller
 @RequestMapping("/estudiantes")
 public class EstudianteController {
+
+    private static final int TAM_PAGINA = 25;
 
     private final SunturFacade facade;
 
@@ -28,10 +36,56 @@ public class EstudianteController {
     }
 
     @GetMapping
-    public String listar(@RequestParam(required = false, defaultValue = "") String q, Model model) {
-        model.addAttribute("estudiantes", facade.listarEstudiantes(q));
+    public String listar(@RequestParam(required = false, defaultValue = "") String q,
+                         @RequestParam(required = false, defaultValue = "ACTIVO") String estado,
+                         @RequestParam(required = false) Integer anio,
+                         @RequestParam(required = false) Integer seccionId,
+                         @RequestParam(required = false) Integer cursoId,
+                         @RequestParam(required = false, defaultValue = "1") int pagina,
+                         HttpServletRequest request, Model model) {
+        int anioFiltro = anio != null ? anio : facade.anioActual();
+        Set<Integer> permitidas = AuthInterceptor.permitidas(request);
+        List<EstudianteListaDTO> todos = facade.buscarEstudiantes(q, estado, anioFiltro, seccionId, cursoId, permitidas);
+
+        int total = todos.size();
+        int totalPaginas = Math.max(1, (total + TAM_PAGINA - 1) / TAM_PAGINA);
+        int pag = Math.min(Math.max(pagina, 1), totalPaginas);
+        int desde = (pag - 1) * TAM_PAGINA;
+
+        model.addAttribute("estudiantes", todos.subList(desde, Math.min(desde + TAM_PAGINA, total)));
+        model.addAttribute("total", total);
+        model.addAttribute("pagina", pag);
+        model.addAttribute("totalPaginas", totalPaginas);
         model.addAttribute("q", q);
+        model.addAttribute("estado", estado);
+        model.addAttribute("anioFiltro", anioFiltro);
+        model.addAttribute("seccionId", seccionId);
+        model.addAttribute("cursoId", cursoId);
+        model.addAttribute("secciones", facade.listarSeccionesPara(permitidas));
+        model.addAttribute("cursos", facade.listarCursos());
         return "estudiantes/lista";
+    }
+
+    @GetMapping("/{id:\\d+}")
+    public String ficha(@PathVariable int id, Model model, RedirectAttributes ra) {
+        try {
+            model.addAttribute("f", facade.fichaEstudiante(id));
+            return "estudiantes/ficha";
+        } catch (NegocioException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/estudiantes";
+        }
+    }
+
+    @PostMapping("/{id}/reactivar")
+    public String reactivar(@PathVariable int id, RedirectAttributes ra) {
+        try {
+            facade.reactivarEstudiante(id);
+            ra.addFlashAttribute("ok", "Estudiante reactivado.");
+        } catch (NegocioException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/estudiantes/" + id;
     }
 
     @GetMapping("/nuevo")

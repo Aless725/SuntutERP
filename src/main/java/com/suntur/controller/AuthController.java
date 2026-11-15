@@ -27,12 +27,33 @@ public class AuthController {
 
     @GetMapping("/")
     public String raiz() {
-        return "redirect:/dashboard";
+        return "redirect:/inicio";
+    }
+
+    /** Lleva al usuario al primer módulo al que su rol tiene acceso (no todos los roles ven el Tablero). */
+    @GetMapping("/inicio")
+    public String inicio(@RequestParam(required = false) String acceso, HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        java.util.Map<String, String> permisos =
+                (java.util.Map<String, String>) request.getAttribute(AuthInterceptor.ATR_PERMISOS);
+        com.suntur.config.Modulo destino = com.suntur.config.Modulo.primero(permisos);
+        if (destino == null) {
+            return "redirect:/sin-acceso";
+        }
+        String sufijo = "denegado".equals(acceso) && destino == com.suntur.config.Modulo.TABLERO ? "?acceso=denegado" : "";
+        return "redirect:" + destino.getRuta() + sufijo;
+    }
+
+    @GetMapping("/sin-acceso")
+    public String sinAcceso(Model model) {
+        model.addAttribute("status", "Sin acceso");
+        model.addAttribute("mensaje", "Tu cuenta aún no tiene módulos asignados. Pide a un administrador que revise tu rol en Seguridad.");
+        return "error";
     }
 
     @GetMapping("/login")
     public String login(HttpSession sesion) {
-        return sesion.getAttribute(AuthInterceptor.SESION_USUARIO) != null ? "redirect:/dashboard" : "login";
+        return sesion.getAttribute(AuthInterceptor.SESION_USUARIO) != null ? "redirect:/inicio" : "login";
     }
 
     @PostMapping("/login")
@@ -44,7 +65,7 @@ public class AuthController {
             request.changeSessionId(); // evita la fijación de sesión
             u.setPassword(null);       // no se conserva el hash en la sesión
             request.getSession().setAttribute(AuthInterceptor.SESION_USUARIO, u);
-            return "redirect:/dashboard";
+            return "redirect:/inicio";
         } catch (NegocioException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("correo", correo);

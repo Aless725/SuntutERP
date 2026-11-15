@@ -4,41 +4,45 @@
 <c:set var="nav" value="dashboard"/>
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
+<c:if test="${alcanceTotal}">
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="stat destacado"><div class="valor"><c:out value="${resumen.estudiantes}"/></div><div class="etiqueta">Estudiantes activos</div></div>
+        <div class="stat destacado"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">school</span>Estudiantes activos</div><div class="valor"><c:out value="${resumen.estudiantes}"/></div></div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="stat"><div class="valor"><c:out value="${resumen.matriculas}"/></div><div class="etiqueta">Matrículas <c:out value="${anioActual}"/></div></div>
+        <div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>Matrículas <c:out value="${anioActual}"/></div><div class="valor"><c:out value="${resumen.matriculas}"/></div></div>
     </div>
-    <c:if test="${usuarioActual.admin}">
+    <c:if test="${permisos['PAGOS'] != null}">
         <div class="col-6 col-lg-3">
-            <div class="stat"><div class="valor">S/ <fmt:formatNumber value="${resumen.pagosCobrados}" pattern="#,##0.00"/></div><div class="etiqueta">Cobrado en actividades</div></div>
+            <div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">payments</span>Cobrado en actividades</div><div class="valor">S/ <fmt:formatNumber value="${resumen.pagosCobrados}" pattern="#,##0.00"/></div></div>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="stat"><div class="valor">S/ <fmt:formatNumber value="${resumen.pagosPendientes}" pattern="#,##0.00"/></div>
-                <div class="etiqueta">Por cobrar (<c:out value="${resumen.pagosPendientesCantidad}"/> pagos)</div></div>
+            <div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Por cobrar (<c:out value="${resumen.pagosPendientesCantidad}"/> pagos)</div><div class="valor">S/ <fmt:formatNumber value="${resumen.pagosPendientes}" pattern="#,##0.00"/></div></div>
         </div>
     </c:if>
 </div>
+</c:if>
 
 <div class="row g-3">
     <div class="col-lg-5">
         <div class="card h-100">
-            <div class="card-header">Asistencia de hoy</div>
+            <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Asistencia de hoy</div>
             <div class="card-body">
-                <div class="row text-center g-2">
-                    <div class="col-4"><div class="stat"><div class="valor"><c:out value="${resumen.presentesHoy}"/></div><div class="etiqueta">Presentes</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="valor"><c:out value="${resumen.tardanzasHoy}"/></div><div class="etiqueta">Tardanzas</div></div></div>
-                    <div class="col-4"><div class="stat"><div class="valor"><c:out value="${resumen.faltasHoy}"/></div><div class="etiqueta">Faltas</div></div></div>
+                <c:if test="${alcanceTotal}">
+                <div class="row g-2">
+                    <div class="col-4"><div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Presentes</div><div class="valor"><c:out value="${resumen.presentesHoy}"/></div></div></div>
+                    <div class="col-4"><div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Tardanzas</div><div class="valor"><c:out value="${resumen.tardanzasHoy}"/></div></div></div>
+                    <div class="col-4"><div class="stat"><div class="etiqueta"><span class="material-symbols-outlined" aria-hidden="true">cancel</span>Faltas</div><div class="valor"><c:out value="${resumen.faltasHoy}"/></div></div></div>
                 </div>
-                <a class="btn btn-warning mt-3" href="${ctx}/asistencias">Registrar asistencia</a>
+                </c:if>
+                <c:if test="${!alcanceTotal}"><p class="text-muted mb-0">Registra la asistencia de tus secciones asignadas.</p></c:if>
+                <c:if test="${permisos['ASISTENCIAS'] != null}"><a class="btn btn-primary mt-3" href="${ctx}/asistencias"><span class="material-symbols-outlined" aria-hidden="true">edit_calendar</span>Registrar asistencia</a></c:if>
             </div>
         </div>
     </div>
     <div class="col-lg-7">
         <div class="card h-100">
-            <div class="card-header">Promedio de notas por sección</div>
+            <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>Promedio de notas por sección</div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead><tr><th>Sección</th><th class="text-end">Alumnos</th><th class="text-end">Promedio</th></tr></thead>
@@ -55,7 +59,7 @@
                             </td>
                         </tr>
                     </c:forEach>
-                    <c:if test="${empty promedios}"><tr><td colspan="3" class="tabla-vacia">Aún no hay matrículas este año.</td></tr></c:if>
+                    <c:if test="${empty promedios}"><tr><td colspan="3" class="tabla-vacia">Aún no hay matrículas para mostrar.</td></tr></c:if>
                     </tbody>
                 </table>
             </div>

@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.facade.NegocioException;
+import com.suntur.config.AuthInterceptor;
 import com.suntur.facade.SunturFacade;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /** Registro de asistencia diaria por sección. */
 @Controller
@@ -30,9 +33,9 @@ public class AsistenciaController {
     @GetMapping
     public String formulario(@RequestParam(required = false) Integer seccionId,
                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-                             Model model) {
+                             Model model, HttpServletRequest request) {
         LocalDate dia = fecha != null ? fecha : LocalDate.now();
-        model.addAttribute("secciones", facade.listarSecciones());
+        model.addAttribute("secciones", facade.listarSeccionesPara(AuthInterceptor.permitidas(request)));
         model.addAttribute("seccionId", seccionId);
         model.addAttribute("fecha", dia);
         model.addAttribute("hoy", LocalDate.now());

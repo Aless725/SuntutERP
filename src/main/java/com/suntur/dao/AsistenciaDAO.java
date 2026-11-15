@@ -22,7 +22,7 @@ public class AsistenciaDAO extends BaseDAO {
               + "FROM matricula m "
               + "JOIN estudiante e ON e.id = m.estudiante_id "
               + "LEFT JOIN asistencia a ON a.matricula_id = m.id AND a.fecha = ? "
-              + "WHERE m.seccion_id = ? AND m.anio = ? AND m.estado = 'ACTIVA' "
+              + "WHERE m.seccion_id = ? AND m.anio = ? AND m.estado <> 'ANULADA' "
               + "ORDER BY e.apellidos, e.nombres",
                 rs -> {
                     AsistenciaDTO d = new AsistenciaDTO();
@@ -41,5 +41,24 @@ public class AsistenciaDAO extends BaseDAO {
             ejecutar("INSERT INTO asistencia(matricula_id, fecha, estado) VALUES (?,?,?)",
                     matriculaId, fecha, estado);
         }
+    }
+
+    /** Conteo de asistencias del estudiante en el año: [presentes, tardanzas, faltas]. */
+    public int[] resumenAnual(int estudianteId, int anio) {
+        int[] r = new int[3];
+        consultar("SELECT a.estado, COUNT(*) AS n FROM asistencia a JOIN matricula m ON m.id = a.matricula_id "
+                + "WHERE m.estudiante_id = ? AND m.anio = ? GROUP BY a.estado", rs -> {
+            String estado = rs.getString("estado");
+            int n = rs.getInt("n");
+            if ("P".equals(estado)) {
+                r[0] = n;
+            } else if ("T".equals(estado)) {
+                r[1] = n;
+            } else if ("F".equals(estado)) {
+                r[2] = n;
+            }
+            return null;
+        }, estudianteId, anio);
+        return r;
     }
 }

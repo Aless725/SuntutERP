@@ -10,7 +10,7 @@
             <div class="col-md-5">
                 <label class="form-label" for="seccionId">Sección</label>
                 <select class="form-select" id="seccionId" name="seccionId" required>
-                    <option value="">Selecciona</option>
+                    <option value="">Seleccione</option>
                     <c:forEach var="s" items="${secciones}">
                         <option value="${s.id}" ${s.id == seccionId ? 'selected' : ''}><c:out value="${s.etiqueta}"/></option>
                     </c:forEach>
@@ -20,7 +20,7 @@
                 <label class="form-label" for="fecha">Fecha</label>
                 <input class="form-control" type="date" id="fecha" name="fecha" value="${fecha}" max="${hoy}" required>
             </div>
-            <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Cargar</button></div>
+            <div class="col-md-3"><button class="btn btn-outline-secondary w-100" type="submit"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Cargar</button></div>
         </form>
     </div>
 </div>
@@ -31,8 +31,8 @@
         <input type="hidden" name="fecha" value="${fecha}">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span>Asistencia del <c:out value="${fecha}"/></span>
-                <c:if test="${not empty filas}"><button type="button" id="marcarTodosP" class="btn btn-sm btn-warning">Marcar todos Presente</button></c:if>
+                <span class="d-inline-flex align-items-center gap-2"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Asistencia del <c:out value="${fecha}"/></span>
+                <c:if test="${not empty filas}"><span class="text-muted small me-2" id="contadorAsis" aria-live="polite"></span><button type="button" id="marcarTodosP" class="btn btn-sm btn-outline-secondary"><span class="material-symbols-outlined" aria-hidden="true">done_all</span>Marcar todos Presente</button></c:if>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -56,7 +56,7 @@
                 </table>
             </div>
         </div>
-        <c:if test="${not empty filas}"><button class="btn btn-primary mt-3" type="submit">Guardar asistencia</button></c:if>
+        <c:if test="${not empty filas}"><button class="btn btn-primary mt-3" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar asistencia</button></c:if>
     </form>
 </c:if>
 

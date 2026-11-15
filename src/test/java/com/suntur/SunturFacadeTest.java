@@ -87,4 +87,60 @@ class SunturFacadeTest {
         facade.registrarPago(pagoId);
         assertThrows(NegocioException.class, () -> facade.registrarPago(pagoId));
     }
+    @Test
+    void expedienteTrasladoYPromocionMasiva() {
+        int anio = facade.anioActual();
+        Estudiante e = new Estudiante();
+        e.setDni("88888801");
+        e.setNombres("Expediente");
+        e.setApellidos("Revisión");
+        e.setApoderado("Apoderada Prueba");
+        e.setFechaNacimiento(LocalDate.of(2018, 4, 2));
+        facade.guardarEstudiante(e);
+        int estId = facade.listarEstudiantes("88888801").get(0).getId();
+        Seccion primeraA = facade.listarSecciones().get(0);   // Primaria 1° A
+        Seccion primeraB = facade.listarSecciones().get(1);   // Primaria 1° B
+        Seccion segundaA = facade.listarSecciones().get(2);   // Primaria 2° A
+
+        // Con documentos incompletos queda EN_REVISION y se sabe qué reclamar al apoderado
+        int matId = facade.matricular(estId, primeraA.getId(), anio, true, false, false, "Trae los papeles el lunes");
+        MatriculaDTO mat = facade.obtenerMatricula(matId);
+        assertEquals("EN_REVISION", mat.getEstado());
+        assertEquals("Partida de nacimiento, Ficha única / Certificado de estudios", mat.getFaltantes());
+        assertThrows(NegocioException.class, () -> facade.constanciaMatricula(matId));
+
+        // No se puede activar con requisitos pendientes ni observar sin motivo
+        assertThrows(NegocioException.class, () -> facade.actualizarExpediente(matId, true, false, false, null, "ACTIVA"));
+        assertThrows(NegocioException.class, () -> facade.actualizarExpediente(matId, true, false, false, " ", "OBSERVADA"));
+        facade.actualizarExpediente(matId, true, false, false, "Falta partida", "OBSERVADA");
+        assertEquals("OBSERVADA", facade.obtenerMatricula(matId).getEstado());
+        facade.actualizarExpediente(matId, true, true, true, null, "ACTIVA");
+        assertEquals("ACTIVA", facade.constanciaMatricula(matId).getEstado());
+
+        // Traslado interno: solo dentro del mismo grado y respetando el aforo
+        assertThrows(NegocioException.class, () -> facade.cambiarSeccion(matId, primeraA.getId()));
+        assertThrows(NegocioException.class, () -> facade.cambiarSeccion(matId, segundaA.getId()));
+        facade.cambiarSeccion(matId, primeraB.getId());
+        assertEquals(primeraB.getId(), facade.obtenerMatricula(matId).getSeccionId());
+
+        // Promoción masiva: aprobado pasa de 1° a 2° en el año nuevo
+        int cursoId = facade.listarCursos().get(0).getId();
+        facade.guardarNotas(java.util.Map.of(matId, "15"), cursoId, 1);
+        int nuevo = anio + 1;
+        facade.guardarAnio(nuevo, LocalDate.of(nuevo, 3, 1), LocalDate.of(nuevo, 12, 20), true);
+        assertThrows(NegocioException.class, () -> facade.previsualizarPromocion(anio, anio, true));
+        var fila = facade.previsualizarPromocion(anio, nuevo, true).stream()
+                .filter(f -> f.getMatriculaId() == matId).findFirst().orElseThrow();
+        assertEquals("PROMUEVE", fila.getAccion());
+        assertTrue(fila.getSeccionDestino().startsWith("Primaria 2°"));
+
+        int[] r = facade.ejecutarPromocion(anio, nuevo, true);
+        assertTrue(r[0] >= 1);
+        MatriculaDTO promovida = facade.listarMatriculas(nuevo).stream()
+                .filter(m -> "88888801".equals(m.getDni())).findFirst().orElseThrow();
+        assertEquals(2, promovida.getGrado());
+        assertEquals("ACTIVA", promovida.getEstado());
+        // Ejecutarla de nuevo no duplica matrículas
+        assertEquals(0, facade.ejecutarPromocion(anio, nuevo, true)[0]);
+    }
 }

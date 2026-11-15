@@ -21,7 +21,7 @@ public class NotaDAO extends BaseDAO {
               + "FROM matricula m "
               + "JOIN estudiante e ON e.id = m.estudiante_id "
               + "LEFT JOIN nota n ON n.matricula_id = m.id AND n.curso_id = ? AND n.bimestre = ? "
-              + "WHERE m.seccion_id = ? AND m.anio = ? AND m.estado = 'ACTIVA' "
+              + "WHERE m.seccion_id = ? AND m.anio = ? AND m.estado <> 'ANULADA' "
               + "ORDER BY e.apellidos, e.nombres",
                 rs -> {
                     NotaDTO d = new NotaDTO();

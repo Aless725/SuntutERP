@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.suntur.facade.NegocioException;
+import com.suntur.config.AuthInterceptor;
 import com.suntur.facade.SunturFacade;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /** Registro de calificaciones por sección, curso y bimestre. */
 @Controller
@@ -29,8 +32,8 @@ public class NotaController {
     public String formulario(@RequestParam(required = false) Integer seccionId,
                              @RequestParam(required = false) Integer cursoId,
                              @RequestParam(required = false, defaultValue = "1") int bimestre,
-                             Model model) {
-        model.addAttribute("secciones", facade.listarSecciones());
+                             Model model, HttpServletRequest request) {
+        model.addAttribute("secciones", facade.listarSeccionesPara(AuthInterceptor.permitidas(request)));
         model.addAttribute("cursos", facade.listarCursos());
         model.addAttribute("seccionId", seccionId);
         model.addAttribute("cursoId", cursoId);

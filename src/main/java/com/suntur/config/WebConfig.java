@@ -8,9 +8,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
 
-/** Configuración MVC: resolutor de vistas JSP y filtro de autenticación. */
+import com.suntur.facade.SunturFacade;
+
+/** Configuración MVC: resolutor de vistas JSP y filtro de autenticación y permisos. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
+
+    private final SunturFacade facade;
+
+    public WebConfig(SunturFacade facade) {
+        this.facade = facade;
+    }
 
     @Bean
     public InternalResourceViewResolver jspViewResolver() {
@@ -32,7 +40,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AuthInterceptor())
+        registry.addInterceptor(new AuthInterceptor(facade))
                 .addPathPatterns("/**")
                 .excludePathPatterns("/login", "/registro", "/css/**", "/js/**", "/img/**", "/error", "/favicon.ico");
     }

@@ -43,4 +43,18 @@ public class CursoDAO extends BaseDAO implements CrudDAO<Curso> {
     public int contar() {
         return contar("SELECT COUNT(*) FROM curso");
     }
+
+    public boolean existeNombre(String nombre, int excluirId) {
+        return contar("SELECT COUNT(*) FROM curso WHERE LOWER(nombre) = LOWER(?) AND id <> ?", nombre, excluirId) > 0;
+    }
+
+    /** Notas y asignaciones que dependen del curso (para impedir borrarlo con datos). */
+    public int contarUso(int cursoId) {
+        return contar("SELECT COUNT(*) FROM nota WHERE curso_id = ?", cursoId)
+             + contar("SELECT COUNT(*) FROM asignacion_docente WHERE curso_id = ?", cursoId);
+    }
+
+    public void eliminar(int id) {
+        ejecutar("DELETE FROM curso WHERE id = ?", id);
+    }
 }

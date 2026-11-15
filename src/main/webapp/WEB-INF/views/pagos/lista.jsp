@@ -5,15 +5,15 @@
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-    <div class="btn-group" role="group" aria-label="Filtrar por estado">
-        <a class="btn ${empty estado ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/pagos">Todos</a>
-        <a class="btn ${estado == 'PENDIENTE' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/pagos?estado=PENDIENTE">Pendientes</a>
-        <a class="btn ${estado == 'PAGADO' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/pagos?estado=PAGADO">Pagados</a>
-    </div>
-    <a class="btn btn-warning" href="${ctx}/pagos/actividades">Actividades y cobros</a>
+    <nav class="segmentado" aria-label="Filtrar por estado">
+        <a data-skeleton="#listado" class="${empty estado ? 'activo' : ''}" href="${ctx}/pagos">Todos</a>
+        <a data-skeleton="#listado" class="${estado == 'PENDIENTE' ? 'activo' : ''}" href="${ctx}/pagos?estado=PENDIENTE">Pendientes</a>
+        <a data-skeleton="#listado" class="${estado == 'PAGADO' ? 'activo' : ''}" href="${ctx}/pagos?estado=PAGADO">Pagados</a>
+    </nav>
+    <a class="btn btn-outline-secondary" href="${ctx}/pagos/actividades"><span class="material-symbols-outlined" aria-hidden="true">local_activity</span>Actividades y cobros</a>
 </div>
 
-<div class="card">
+<div class="card" id="listado">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead><tr><th>Estudiante</th><th>Sección</th><th>Actividad</th><th class="text-end">Monto (S/)</th><th>Estado</th><th>Fecha de pago</th><th class="text-end">Acción</th></tr></thead>
@@ -30,7 +30,7 @@
                         <c:if test="${p.estado == 'PENDIENTE'}">
                             <form class="d-inline" method="post" action="${ctx}/pagos/${p.id}/pagar" data-confirmar="¿Registrar este pago como cobrado?">
                                 <input type="hidden" name="estado" value="<c:out value='${estado}'/>">
-                                <button class="btn btn-sm btn-primary" type="submit">Registrar pago</button>
+                                <button class="btn btn-sm btn-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">paid</span>Registrar pago</button>
                             </form>
                         </c:if>
                     </td>

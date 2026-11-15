@@ -21,7 +21,7 @@ public class ReporteDAO extends BaseDAO {
     public ResumenDTO resumen(int anio, LocalDate hoy) {
         ResumenDTO r = new ResumenDTO();
         r.setEstudiantes(contar("SELECT COUNT(*) FROM estudiante WHERE estado = 'ACTIVO'"));
-        r.setMatriculas(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado = 'ACTIVA'", anio));
+        r.setMatriculas(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA'", anio));
         r.setUsuarios(contar("SELECT COUNT(*) FROM usuario WHERE activo = TRUE"));
         r.setPagosPendientesCantidad(contar(
                 "SELECT COUNT(*) FROM pago p JOIN matricula m ON m.id = p.matricula_id "
@@ -52,7 +52,7 @@ public class ReporteDAO extends BaseDAO {
         return consultar(
                 "SELECT s.nivel, s.grado, s.nombre, COUNT(DISTINCT m.id) AS alumnos, AVG(n.valor) AS promedio "
               + "FROM seccion s "
-              + "JOIN matricula m ON m.seccion_id = s.id AND m.anio = ? AND m.estado = 'ACTIVA' "
+              + "JOIN matricula m ON m.seccion_id = s.id AND m.anio = ? AND m.estado <> 'ANULADA' "
               + "LEFT JOIN nota n ON n.matricula_id = m.id "
               + "GROUP BY s.id, s.nivel, s.grado, s.nombre "
               + "ORDER BY s.nivel, s.grado, s.nombre",
