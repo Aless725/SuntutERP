@@ -6,6 +6,7 @@
 
 <div class="d-flex flex-wrap gap-2 mb-3 no-imprimir">
     <button type="button" class="btn btn-primary" data-imprimir><span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimir reporte</button>
+    <a class="btn btn-outline-secondary" href="${ctx}/reportes/libretas"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Libretas por sección</a>
     <a class="btn btn-outline-secondary" href="${ctx}/reportes/matriculas.csv"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar matrículas (CSV)</a>
     <c:if test="${permisos['PAGOS'] != null}"><a class="btn btn-outline-secondary" href="${ctx}/reportes/pagos.csv"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar pagos (CSV)</a></c:if>
 </div>

@@ -17,6 +17,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.suntur.dao.academico.AsignacionDAO;
 import com.suntur.dao.academico.AñoLectivoDAO;
 import com.suntur.dao.academico.CursoDAO;
 import com.suntur.dao.academico.GradoDAO;
@@ -30,6 +31,7 @@ import com.suntur.dao.finanzas.PagoDAO;
 import com.suntur.dao.matricula.MatriculaDAO;
 import com.suntur.dao.seguridad.RolDAO;
 import com.suntur.dao.seguridad.UsuarioDAO;
+import com.suntur.dto.academico.AsignacionDTO;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.academico.AñoLectivo;
 import com.suntur.model.academico.Curso;
@@ -66,6 +68,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     private final DocenteSeccionDAO docenteSeccionDAO;
     private final GradoDAO gradoDAO;
     private final AñoLectivoDAO añoLectivoDAO;
+    private final AsignacionDAO asignacionDAO;
     private final SunturFacade facade;
     private final boolean sembrarDemo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -74,7 +77,7 @@ public class DatabaseInitializer implements ApplicationRunner {
                                ActividadDAO actividadDAO, EstudianteDAO estudianteDAO, MatriculaDAO matriculaDAO,
                                NotaDAO notaDAO, AsistenciaDAO asistenciaDAO, PagoDAO pagoDAO, RolDAO rolDAO,
                                DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AñoLectivoDAO añoLectivoDAO,
-                               SunturFacade facade,
+                               SunturFacade facade, AsignacionDAO asignacionDAO,
                                @Value("${suntur.seed-demo:false}") boolean sembrarDemo) {
         this.cn = cn;
         this.usuarioDAO = usuarioDAO;
@@ -87,6 +90,7 @@ public class DatabaseInitializer implements ApplicationRunner {
         this.asistenciaDAO = asistenciaDAO;
         this.pagoDAO = pagoDAO;
         this.facade = facade;
+        this.asignacionDAO = asignacionDAO;
         this.rolDAO = rolDAO;
         this.docenteSeccionDAO = docenteSeccionDAO;
         this.gradoDAO = gradoDAO;
@@ -208,6 +212,23 @@ public class DatabaseInitializer implements ApplicationRunner {
         }
     }
 
+    /** La docente de ejemplo dicta Matemática y Comunicación en la primera sección (flujo "solo mis cursos"). */
+    private void asignarCursosDemo(int docenteId, int seccionId, int año) {
+        List<AsignacionDTO> deseadas = new java.util.ArrayList<>();
+        for (Curso c : cursoDAO.listar()) {
+            if (c.getNombre().equals("Matemática") || c.getNombre().equals("Comunicación")) {
+                AsignacionDTO a = new AsignacionDTO();
+                a.setAño(año);
+                a.setUsuarioId(docenteId);
+                a.setSeccionId(seccionId);
+                a.setCursoId(c.getId());
+                a.setHorasSemanales(4);
+                deseadas.add(a);
+            }
+        }
+        asignacionDAO.aplicarMatriz(año, List.of(seccionId), deseadas);
+    }
+
     private void sembrarDemo() {
         int docenteId = usuarioDAO.registrar(usuario("Lucía", "Paredes Soto", DOCENTE_CORREO, DOCENTE_CLAVE, "DOCENTE"));
 
@@ -220,6 +241,7 @@ public class DatabaseInitializer implements ApplicationRunner {
         int año = facade.añoActual();
         // La docente de ejemplo solo ve la primera sección.
         docenteSeccionDAO.reemplazar(docenteId, List.of(secciones.get(0).getId()));
+        asignarCursosDemo(docenteId, secciones.get(0).getId(), año);
         // Los primeros 5 alumnos van a la primera sección y el resto a la segunda.
         for (int i = 0; i < alumnos.length; i++) {
             Estudiante e = new Estudiante();

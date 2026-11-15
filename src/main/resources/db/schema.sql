@@ -193,3 +193,99 @@ CREATE TABLE IF NOT EXISTS asignacion_horario (
     CONSTRAINT ck_horario_dia CHECK (dia BETWEEN 1 AND 5),
     CONSTRAINT ck_horario_horas CHECK (hora_fin > hora_inicio)
 );
+
+-- ============================================================
+-- Configuración, bimestres, programación curricular, tareas e integración (API)
+-- ============================================================
+
+-- Parámetros del sistema (clave/valor). Los valores por defecto viven en el código.
+CREATE TABLE IF NOT EXISTS configuracion (
+    clave  VARCHAR(60)  PRIMARY KEY,
+    valor  VARCHAR(250) NOT NULL
+);
+
+-- Periodos (bimestres) de cada año lectivo
+CREATE TABLE IF NOT EXISTS periodo (
+    anio          INT         NOT NULL,
+    numero        INT         NOT NULL,
+    nombre        VARCHAR(40) NOT NULL,
+    fecha_inicio  DATE        NOT NULL,
+    fecha_fin     DATE        NOT NULL,
+    estado        VARCHAR(10) NOT NULL DEFAULT 'ABIERTO',
+    PRIMARY KEY (anio, numero),
+    CONSTRAINT ck_periodo_numero CHECK (numero BETWEEN 1 AND 4),
+    CONSTRAINT ck_periodo_estado CHECK (estado IN ('ABIERTO', 'CERRADO')),
+    CONSTRAINT ck_periodo_fechas CHECK (fecha_fin > fecha_inicio)
+);
+
+-- Unidades de aprendizaje de un curso en un año
+CREATE TABLE IF NOT EXISTS unidad_aprendizaje (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    anio         INT          NOT NULL,
+    curso_id     INT          NOT NULL,
+    numero       INT          NOT NULL,
+    titulo       VARCHAR(120) NOT NULL,
+    descripcion  VARCHAR(250),
+    bimestre     INT          NOT NULL,
+    CONSTRAINT uq_unidad UNIQUE (anio, curso_id, numero),
+    CONSTRAINT fk_unidad_curso FOREIGN KEY (curso_id) REFERENCES curso (id),
+    CONSTRAINT ck_unidad_bimestre CHECK (bimestre BETWEEN 1 AND 4)
+);
+
+-- Sesiones de clase por semana (programación semanal del curso)
+CREATE TABLE IF NOT EXISTS sesion_clase (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    anio       INT          NOT NULL,
+    curso_id   INT          NOT NULL,
+    semana     INT          NOT NULL,
+    numero     INT          NOT NULL,
+    titulo     VARCHAR(150) NOT NULL,
+    unidad_id  INT,
+    CONSTRAINT uq_sesion UNIQUE (anio, curso_id, semana, numero),
+    CONSTRAINT fk_sesion_curso FOREIGN KEY (curso_id) REFERENCES curso (id),
+    CONSTRAINT fk_sesion_unidad FOREIGN KEY (unidad_id) REFERENCES unidad_aprendizaje (id) ON DELETE SET NULL
+);
+
+-- Tareas (evaluaciones) que crea el docente en su curso y sección
+CREATE TABLE IF NOT EXISTS tarea (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    anio           INT          NOT NULL,
+    seccion_id     INT          NOT NULL,
+    curso_id       INT          NOT NULL,
+    bimestre       INT          NOT NULL,
+    unidad_id      INT,
+    titulo         VARCHAR(150) NOT NULL,
+    descripcion    VARCHAR(500),
+    fecha_entrega  DATE,
+    peso           INT          NOT NULL DEFAULT 1,
+    creado_por     INT          NOT NULL,
+    creado_en      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_tarea_seccion FOREIGN KEY (seccion_id) REFERENCES seccion (id),
+    CONSTRAINT fk_tarea_curso   FOREIGN KEY (curso_id)   REFERENCES curso (id),
+    CONSTRAINT fk_tarea_unidad  FOREIGN KEY (unidad_id)  REFERENCES unidad_aprendizaje (id) ON DELETE SET NULL,
+    CONSTRAINT ck_tarea_bimestre CHECK (bimestre BETWEEN 1 AND 4),
+    CONSTRAINT ck_tarea_peso CHECK (peso BETWEEN 1 AND 5)
+);
+
+-- Nota de cada estudiante (matrícula) en una tarea
+CREATE TABLE IF NOT EXISTS tarea_nota (
+    tarea_id      INT NOT NULL,
+    matricula_id  INT NOT NULL,
+    valor         INT NOT NULL,
+    comentario    VARCHAR(200),
+    PRIMARY KEY (tarea_id, matricula_id),
+    CONSTRAINT fk_tarea_nota_tarea FOREIGN KEY (tarea_id) REFERENCES tarea (id) ON DELETE CASCADE,
+    CONSTRAINT fk_tarea_nota_matricula FOREIGN KEY (matricula_id) REFERENCES matricula (id),
+    CONSTRAINT ck_tarea_nota_valor CHECK (valor BETWEEN 0 AND 20)
+);
+
+-- Claves de acceso a la API de integración (solo se guarda el hash SHA-256)
+CREATE TABLE IF NOT EXISTS api_key (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    nombre      VARCHAR(80) NOT NULL,
+    prefijo     VARCHAR(12) NOT NULL,
+    hash        CHAR(64)    NOT NULL UNIQUE,
+    activo      BOOLEAN     NOT NULL DEFAULT TRUE,
+    creado_en   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ultimo_uso  TIMESTAMP   NULL
+);

@@ -5,8 +5,9 @@ Organización por capas y, dentro de cada capa, por **dominio**:
 ```
 com.suntur
 ├─ config/        Configuración MVC, seguridad (AuthInterceptor), conexión y carga inicial de datos
-├─ controller/    Capa web. Solo hablan con SunturFacade
-│   ├─ academico/ estudiante/ matricula/ docente/ seguridad/ evaluacion/ finanzas/ reporte/
+├─ controller/    Capa web (rutas y vistas)
+│   ├─ academico/ estudiante/ matricula/ docente/ seguridad/ evaluacion/ finanzas/ reporte/ configuracion/
+│   ├─ api/       ApiV1Controller: API REST de solo lectura (/api/v1), protegida con claves
 │   └─ (raíz)     DashboardController, GlobalControllerAdvice, PaginaErrorController
 ├─ facade/        SunturFacade: fachada delgada, sin reglas; delega en los servicios
 ├─ service/       Lógica de negocio: un servicio por dominio
@@ -20,20 +21,23 @@ com.suntur
 └─ util/          Validaciones compartidas (DNI, correo, teléfono)
 ```
 
-Flujo: `controller` → `SunturFacade` → `service` → `dao` → base de datos.
+Flujo: `controller` → (`SunturFacade` →) `service` → `dao` → base de datos.
+
+Los módulos más antiguos usan `SunturFacade` como punto de entrada. Los nuevos (tareas, programación, configuración y API) inyectan directamente el servicio de su dominio; es la dirección recomendada para lo que se agregue de ahora en adelante.
 
 ## Dominios
 
 | Dominio | Contenido |
 |---|---|
-| `academico` | Años lectivos, grados, secciones (aforo), cursos, asignación docente y horarios |
+| `academico` | Años lectivos, **bimestres**, grados, secciones (aforo), cursos, **unidades y programación semanal**, asignación docente y horarios | `AñoLectivoService`, `PeriodoService`, `GradoService`, `SeccionService`, `CursoService`, `ProgramacionService`, `AsignacionService`, `HorarioService` |
 | `matricula` | Matrícula, expediente, estados, constancia, traslado y promoción masiva |
 | `estudiante` | Registro, búsqueda con filtros y ficha central |
 | `docente` | Perfil central del docente y sus secciones |
 | `seguridad` | Usuarios, roles, permisos por módulo y autenticación |
-| `evaluacion` | Notas, boleta y asistencia |
+| `evaluacion` | Tareas, calificación por bimestre, notas, boleta y asistencia | `TareaService`, `NotaService`, `AsistenciaService` |
 | `finanzas` | Actividades y pagos |
 | `reporte` | Resúmenes y promedios del tablero |
+| `configuracion` | Parámetros del sistema y claves de la API de integración | `ConfiguracionService`, `ApiKeyService` |
 
 ## Convenciones
 
@@ -53,4 +57,4 @@ Un servicio solo depende de DAOs y de servicios más básicos (p. ej. `Promocion
 
 ## Pendiente (opcional)
 
-- Migrar los controladores para inyectar el servicio de su dominio directamente y reducir el facade.
+- Migrar los controladores antiguos para inyectar el servicio de su dominio directamente y reducir el facade.

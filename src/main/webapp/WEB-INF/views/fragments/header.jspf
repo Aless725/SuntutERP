@@ -17,7 +17,7 @@
             <span class="logo"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
             <div>
                 <strong>SUNTUR ERP</strong>
-                <span class="sub">I.E. San José Marello N° 1220</span>
+                <span class="sub"><c:out value="${ieNombre}"/></span>
             </div>
             <button class="btn-colapsar" id="btnColapsar" type="button" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><span class="material-symbols-outlined" aria-hidden="true">keyboard_double_arrow_left</span></button>
         </div>
@@ -36,12 +36,13 @@
                 <c:if test="${permisos['PAGOS'] != null}"><a href="${ctx}/pagos/actividades" class="${nav == 'actividades' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">local_activity</span>Actividades</a></c:if>
                 <c:if test="${permisos['REPORTES'] != null}"><a href="${ctx}/reportes" class="${nav == 'reportes' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>Reportes</a></c:if>
             </c:if>
-            <c:if test="${permisos['SEGURIDAD'] != null || permisos['DOCENTES'] != null || permisos['ACADEMICO'] != null}">
+            <c:if test="${permisos['SEGURIDAD'] != null || permisos['DOCENTES'] != null || permisos['ACADEMICO'] != null || permisos['CONFIGURACION'] != null}">
                 <span class="grupo">Administración</span>
                 <c:if test="${permisos['ACADEMICO'] != null}"><a href="${ctx}/academico" class="${nav == 'academico' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span>Estructura académica</a></c:if>
                 <c:if test="${permisos['DOCENTES'] != null}"><a href="${ctx}/docentes" class="${nav == 'docentes' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">badge</span>Docentes</a></c:if>
                 <c:if test="${permisos['SEGURIDAD'] != null}">
                     <a href="${ctx}/seguridad" class="${nav == 'seguridad' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>Seguridad</a></c:if>
+                <c:if test="${permisos['CONFIGURACION'] != null}"><a href="${ctx}/configuracion" class="${nav == 'configuracion' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Configuración</a></c:if>
             </c:if>
         </nav>
         <div class="usuario">

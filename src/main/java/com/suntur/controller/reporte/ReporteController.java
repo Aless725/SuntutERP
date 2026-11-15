@@ -50,6 +50,26 @@ public class ReporteController {
         }
     }
 
+    /** Libretas de notas de toda una sección (una página por estudiante), listas para imprimir. */
+    @GetMapping("/libretas")
+    public String libretas(@org.springframework.web.bind.annotation.RequestParam(required = false) Integer seccionId,
+                           jakarta.servlet.http.HttpServletRequest request, Model model) {
+        int año = facade.añoActual();
+        model.addAttribute("secciones", facade.listarSeccionesPara(com.suntur.config.AuthInterceptor.permitidas(request)));
+        model.addAttribute("seccionId", seccionId);
+        if (seccionId != null) {
+            List<com.suntur.dto.evaluacion.BoletaDTO> libretas = new java.util.ArrayList<>();
+            for (MatriculaDTO m : facade.listarMatriculas(año)) {
+                if (m.getSeccionId() == seccionId && !m.isAnulada()) {
+                    libretas.add(facade.boleta(m.getId()));
+                }
+            }
+            libretas.sort(java.util.Comparator.comparing(b -> b.getMatricula().getEstudiante()));
+            model.addAttribute("libretas", libretas);
+        }
+        return "reportes/libretas";
+    }
+
     @GetMapping("/matriculas.csv")
     public void matriculasCsv(HttpServletResponse response) throws IOException {
         List<MatriculaDTO> lista = facade.listarMatriculas(facade.añoActual());

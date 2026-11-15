@@ -1,0 +1,6 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<nav class="subnav" aria-label="Secciones de configuración">
+    <a class="${sub == 'general' ? 'activo' : ''}" href="${ctx}/configuracion">General</a>
+    <a class="${sub == 'periodos' ? 'activo' : ''}" href="${ctx}/configuracion/periodos">Bimestres</a>
+    <a class="${sub == 'api' ? 'activo' : ''}" href="${ctx}/configuracion/api">API e integraciones</a>
+</nav>

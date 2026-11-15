@@ -5,6 +5,7 @@ import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -14,15 +15,25 @@ import com.suntur.config.AuthInterceptor;
 import com.suntur.dao.DaoException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.seguridad.Usuario;
+import com.suntur.service.configuracion.ConfiguracionService;
 
 /** Datos comunes a todas las vistas (usuario, permisos del rol y año académico) y errores técnicos. */
-@ControllerAdvice
+@ControllerAdvice(annotations = Controller.class)
 public class GlobalControllerAdvice {
 
     private final SunturFacade facade;
 
-    public GlobalControllerAdvice(SunturFacade facade) {
+    private final ConfiguracionService configuracion;
+
+    public GlobalControllerAdvice(SunturFacade facade, ConfiguracionService configuracion) {
         this.facade = facade;
+        this.configuracion = configuracion;
+    }
+
+    /** Nombre de la institución (Configuración > General) para el menú y los documentos. */
+    @ModelAttribute("ieNombre")
+    public String ieNombre() {
+        return configuracion.texto(ConfiguracionService.IE_NOMBRE);
     }
 
     @ModelAttribute("usuarioActual")

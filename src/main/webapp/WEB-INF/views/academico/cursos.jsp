@@ -27,6 +27,7 @@
                 <tr>
                     <td><c:out value="${c.nombre}"/></td>
                     <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="${ctx}/academico/cursos/${c.id}/programacion"><span class="material-symbols-outlined" aria-hidden="true">event_note</span>Programación</a>
                         <a class="btn btn-sm btn-outline-secondary" href="${ctx}/academico/cursos/${c.id}/editar"><span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar</a>
                         <form class="d-inline" method="post" action="${ctx}/academico/cursos/${c.id}/eliminar" data-confirmar="¿Eliminar el curso ${c.nombre}?">
                             <button class="btn btn-sm btn-outline-danger" type="submit"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar</button></form>

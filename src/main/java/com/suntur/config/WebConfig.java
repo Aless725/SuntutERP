@@ -9,15 +9,18 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
 
 import com.suntur.facade.SunturFacade;
+import com.suntur.service.configuracion.ApiKeyService;
 
 /** Configuración MVC: resolutor de vistas JSP y filtro de autenticación y permisos. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     private final SunturFacade facade;
+    private final ApiKeyService apiKeys;
 
-    public WebConfig(SunturFacade facade) {
+    public WebConfig(SunturFacade facade, ApiKeyService apiKeys) {
         this.facade = facade;
+        this.apiKeys = apiKeys;
     }
 
     @Bean
@@ -42,6 +45,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AuthInterceptor(facade))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/login", "/registro", "/css/**", "/js/**", "/img/**", "/error", "/favicon.ico");
+                .excludePathPatterns("/login", "/registro", "/css/**", "/js/**", "/img/**", "/error", "/favicon.ico", "/api/**");
+        // La API de integración no usa sesión: se protege con claves (X-API-Key)
+        registry.addInterceptor(new ApiKeyInterceptor(apiKeys)).addPathPatterns("/api/**");
     }
 }

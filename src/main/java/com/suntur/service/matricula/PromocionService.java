@@ -15,6 +15,7 @@ import com.suntur.dto.academico.SeccionAforoDTO;
 import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.dto.matricula.PromocionDTO;
 import com.suntur.exception.NegocioException;
+import com.suntur.service.configuracion.ConfiguracionService;
 import com.suntur.service.academico.AñoLectivoService;
 
 /** Promoción y ratificación masiva de matrículas al abrir un nuevo año lectivo. */
@@ -26,20 +27,21 @@ public class PromocionService {
     private final GradoDAO gradoDAO;
     private final AñoLectivoService años;
     private final MatriculaService matriculas;
+    private final ConfiguracionService configuracion;
 
     public PromocionService(MatriculaDAO matriculaDAO,
             SeccionDAO seccionDAO,
             GradoDAO gradoDAO,
             AñoLectivoService años,
-            MatriculaService matriculas) {
+            MatriculaService matriculas,
+            ConfiguracionService configuracion) {
+        this.configuracion = configuracion;
         this.matriculaDAO = matriculaDAO;
         this.seccionDAO = seccionDAO;
         this.gradoDAO = gradoDAO;
         this.años = años;
         this.matriculas = matriculas;
     }
-
-    private static final double NOTA_APROBATORIA = 11.0;
 
     /**
      * Vista previa de la promoción de un año a otro. Aprobado = promedio de notas >= 11. Los aprobados pasan al
@@ -86,7 +88,7 @@ public class PromocionService {
             String nivel = m.getNivel();
             int grado = m.getGrado();
             String accion;
-            if (prom >= NOTA_APROBATORIA) {
+            if (prom >= configuracion.entero(ConfiguracionService.NOTA_MINIMA)) {
                 if (gradoDAO.existe(nivel, grado + 1)) {
                     grado++;
                 } else if ("Primaria".equals(nivel) && gradoDAO.existe("Secundaria", 1)) {

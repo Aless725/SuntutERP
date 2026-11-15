@@ -272,6 +272,45 @@
         }
     }
 
+
+    // Formularios que se envían solos al cambiar un desplegable: <form data-autosubmit>, <select data-autosubmit-select>
+    document.querySelectorAll('form[data-autosubmit] select').forEach(function (s) {
+        s.addEventListener('change', function () {
+            // al cambiar la sección se limpia el curso elegido, que depende de ella
+            if (s.id === 'seccionId') { var c = s.form.querySelector('#cursoId'); if (c) { c.value = ''; } }
+            s.form.submit();
+        });
+    });
+    document.querySelectorAll('select[data-autosubmit-select]').forEach(function (s) {
+        s.addEventListener('change', function () { s.form.submit(); });
+    });
+
+    // Botón con confirmación propia: <button data-confirmar-boton="¿Seguro?">
+    document.querySelectorAll('[data-confirmar-boton]').forEach(function (b) {
+        b.addEventListener('click', function (e) { if (!window.confirm(b.getAttribute('data-confirmar-boton'))) { e.preventDefault(); } });
+    });
+
+    // Programación: mostrar las semanas restantes
+    var btnSemanas = document.querySelector('[data-mostrar-semanas]');
+    if (btnSemanas) {
+        btnSemanas.addEventListener('click', function () {
+            document.querySelectorAll('[data-semana-extra]').forEach(function (w) { w.hidden = false; });
+            btnSemanas.hidden = true;
+        });
+    }
+
+    // Copiar al portapapeles: <button data-copiar="#idDelCampo">
+    document.querySelectorAll('[data-copiar]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var campo = document.querySelector(b.getAttribute('data-copiar'));
+            if (!campo) { return; }
+            campo.select();
+            var listo = function () { b.textContent = 'Copiada'; };
+            if (navigator.clipboard) { navigator.clipboard.writeText(campo.value).then(listo, function () { document.execCommand('copy'); listo(); }); }
+            else { document.execCommand('copy'); listo(); }
+        });
+    });
+
     // Botones de imprimir: <button data-imprimir>
     document.querySelectorAll('[data-imprimir]').forEach(function (b) {
         b.addEventListener('click', function () { window.print(); });

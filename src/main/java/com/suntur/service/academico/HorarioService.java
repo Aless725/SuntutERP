@@ -9,20 +9,20 @@ import com.suntur.dao.academico.AsignacionDAO;
 import com.suntur.dto.academico.AsignacionDTO;
 import com.suntur.dto.academico.BloqueHorarioDTO;
 import com.suntur.exception.NegocioException;
+import com.suntur.service.configuracion.ConfiguracionService;
 
 /** Horario semanal de cada asignación docente. */
 @Service
 public class HorarioService {
 
-    private static final int PERIODO_MINUTOS = 45;
-    private static final LocalTime JORNADA_INICIO = LocalTime.of(7, 0);
-    private static final LocalTime JORNADA_FIN = LocalTime.of(17, 0);
-
     private final AsignacionDAO asignacionDAO;
     private final AñoLectivoService años;
+    private final ConfiguracionService configuracion;
 
     public HorarioService(AsignacionDAO asignacionDAO,
-            AñoLectivoService años) {
+            AñoLectivoService años,
+            ConfiguracionService configuracion) {
+        this.configuracion = configuracion;
         this.asignacionDAO = asignacionDAO;
         this.años = años;
     }
@@ -45,6 +45,10 @@ public class HorarioService {
     }
 
     public void agregarBloque(int asignacionId, int dia, LocalTime inicio, LocalTime fin) {
+        // Jornada y duración de la hora pedagógica salen de Configuración
+        final LocalTime JORNADA_INICIO = configuracion.hora(ConfiguracionService.JORNADA_INICIO);
+        final LocalTime JORNADA_FIN = configuracion.hora(ConfiguracionService.JORNADA_FIN);
+        final int PERIODO_MINUTOS = configuracion.entero(ConfiguracionService.MINUTOS_PERIODO);
         AsignacionDTO a = obtenerAsignacion(asignacionId);
         años.exigirAñoAbierto(a.getAño());
         if (dia < 1 || dia > 5) {

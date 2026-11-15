@@ -80,6 +80,32 @@ public class AsignacionDAO extends BaseDAO {
         return uno(SELECT_ASIGNACION + "WHERE a.id = ?", AsignacionDAO::mapear, id);
     }
 
+    /** Ids de las secciones donde el docente tiene al menos un curso asignado en el año. */
+    public java.util.Set<Integer> seccionIdsDeDocente(int año, int usuarioId) {
+        return new java.util.LinkedHashSet<>(consultar(
+                "SELECT DISTINCT seccion_id FROM asignacion_docente WHERE anio = ? AND usuario_id = ?",
+                rs -> rs.getInt(1), año, usuarioId));
+    }
+
+    /** Ids de los cursos que el docente dicta en una sección durante el año. */
+    public java.util.Set<Integer> cursoIdsDeDocente(int año, int usuarioId, int seccionId) {
+        return new java.util.LinkedHashSet<>(consultar(
+                "SELECT DISTINCT curso_id FROM asignacion_docente WHERE anio = ? AND usuario_id = ? AND seccion_id = ?",
+                rs -> rs.getInt(1), año, usuarioId, seccionId));
+    }
+
+    /** Ids de todos los cursos que el docente dicta en el año (en cualquier sección). */
+    public java.util.Set<Integer> cursoIdsDeDocente(int año, int usuarioId) {
+        return new java.util.LinkedHashSet<>(consultar(
+                "SELECT DISTINCT curso_id FROM asignacion_docente WHERE anio = ? AND usuario_id = ?",
+                rs -> rs.getInt(1), año, usuarioId));
+    }
+
+    public boolean docenteDictaCurso(int año, int usuarioId, int seccionId, int cursoId) {
+        return contar("SELECT COUNT(*) FROM asignacion_docente WHERE anio = ? AND usuario_id = ? AND seccion_id = ? AND curso_id = ?",
+                año, usuarioId, seccionId, cursoId) > 0;
+    }
+
     public int contarPorAño(int año) {
         return contar("SELECT COUNT(*) FROM asignacion_docente WHERE anio = ?", año);
     }

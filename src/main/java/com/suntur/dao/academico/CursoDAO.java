@@ -50,10 +50,13 @@ public class CursoDAO extends BaseDAO implements CrudDAO<Curso> {
         return contar("SELECT COUNT(*) FROM curso WHERE LOWER(nombre) = LOWER(?) AND id <> ?", nombre, excluirId) > 0;
     }
 
-    /** Notas y asignaciones que dependen del curso (para impedir borrarlo con datos). */
+    /** Notas, asignaciones, tareas y programación que dependen del curso (para impedir borrarlo con datos). */
     public int contarUso(int cursoId) {
         return contar("SELECT COUNT(*) FROM nota WHERE curso_id = ?", cursoId)
-             + contar("SELECT COUNT(*) FROM asignacion_docente WHERE curso_id = ?", cursoId);
+             + contar("SELECT COUNT(*) FROM asignacion_docente WHERE curso_id = ?", cursoId)
+             + contar("SELECT COUNT(*) FROM tarea WHERE curso_id = ?", cursoId)
+             + contar("SELECT COUNT(*) FROM unidad_aprendizaje WHERE curso_id = ?", cursoId)
+             + contar("SELECT COUNT(*) FROM sesion_clase WHERE curso_id = ?", cursoId);
     }
 
     public void eliminar(int id) {

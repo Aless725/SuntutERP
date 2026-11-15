@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.suntur.dao.academico.AsignacionDAO;
@@ -21,6 +20,7 @@ import com.suntur.dto.academico.CargaDocenteDTO;
 import com.suntur.dto.academico.CoberturaSeccionDTO;
 import com.suntur.exception.NegocioException;
 import com.suntur.model.seguridad.Usuario;
+import com.suntur.service.configuracion.ConfiguracionService;
 
 /** Asignación de docentes a secciones y cursos (matriz, carga máxima y cruces). */
 @Service
@@ -31,24 +31,24 @@ public class AsignacionService {
     private final CursoDAO cursoDAO;
     private final SeccionDAO seccionDAO;
     private final AñoLectivoService años;
-    private final int cargaMaxima;
+    private final ConfiguracionService configuracion;
 
     public AsignacionService(UsuarioDAO usuarioDAO,
             AsignacionDAO asignacionDAO,
             CursoDAO cursoDAO,
             SeccionDAO seccionDAO,
             AñoLectivoService años,
-            @Value("${suntur.carga-maxima-horas:30}") int cargaMaxima) {
+            ConfiguracionService configuracion) {
         this.usuarioDAO = usuarioDAO;
         this.asignacionDAO = asignacionDAO;
         this.cursoDAO = cursoDAO;
         this.seccionDAO = seccionDAO;
         this.años = años;
-        this.cargaMaxima = cargaMaxima;
+        this.configuracion = configuracion;
     }
 
     public int cargaMaximaHoras() {
-        return cargaMaxima;
+        return configuracion.entero(ConfiguracionService.CARGA_MAXIMA);
     }
 
     public List<Usuario> listarDocentesAsignables() {
@@ -91,7 +91,7 @@ public class AsignacionService {
         }
         return usuarioDAO.listarAsignables().stream()
                 .map(u -> new CargaDocenteDTO(u.getId(), u.getApellidos() + ", " + u.getNombres(),
-                        horas.getOrDefault(u.getId(), 0), cargaMaxima))
+                        horas.getOrDefault(u.getId(), 0), cargaMaximaHoras()))
                 .toList();
     }
 
@@ -156,10 +156,10 @@ public class AsignacionService {
             }
         }
         for (Map.Entry<Integer, Integer> e : horas.entrySet()) {
-            if (e.getValue() > cargaMaxima) {
+            if (e.getValue() > cargaMaximaHoras()) {
                 String nombre = nombres.getOrDefault(e.getKey(), "Docente " + e.getKey());
                 throw new NegocioException("Carga máxima excedida: " + nombre + " quedaría con " + e.getValue()
-                        + " h semanales (máximo " + cargaMaxima + " h).");
+                        + " h semanales (máximo " + cargaMaximaHoras() + " h).");
             }
         }
         // Cruces: las franjas guardadas siguen a la asignación aunque cambie el docente.

@@ -14,7 +14,8 @@ public enum Modulo {
     REPORTES("Reportes", "/reportes"),
     DOCENTES("Docentes", "/docentes"),
     ACADEMICO("Estructura académica", "/academico"),
-    SEGURIDAD("Seguridad", "/seguridad");
+    SEGURIDAD("Seguridad", "/seguridad"),
+    CONFIGURACION("Configuración", "/configuracion");
 
     private final String etiqueta;
     private final String ruta;

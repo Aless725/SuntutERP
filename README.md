@@ -14,10 +14,11 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 3. [Guía de uso](#guía-de-uso)
 4. [Roles y permisos](#roles-y-permisos)
 5. [Configuración](#configuración)
-6. [Arquitectura](#arquitectura)
-7. [Pruebas](#pruebas)
-8. [Solución de problemas](#solución-de-problemas)
-9. [Documentación y hoja de ruta](#documentación-y-hoja-de-ruta)
+6. [API de integración](#api-de-integración)
+7. [Arquitectura](#arquitectura)
+8. [Pruebas](#pruebas)
+9. [Solución de problemas](#solución-de-problemas)
+10. [Documentación y hoja de ruta](#documentación-y-hoja-de-ruta)
 
 ---
 
@@ -28,13 +29,14 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 | **Tablero** | Indicadores del año, asistencia de hoy con porcentaje, lista de **pendientes** (expedientes, observadas, secciones llenas, pagos), ocupación de aforo y promedio de notas por sección. |
 | **Matrículas** | Registro con **checklist de expediente**, estados, **constancia imprimible**, **cambio de sección** y **promoción masiva** de año. |
 | **Estudiantes** | Búsqueda con filtros, ficha central (matrículas, asistencia y pagos), alta, edición y baja. |
-| **Calificaciones** | Notas de 0 a 20 por sección, curso y bimestre, con boleta imprimible. |
+| **Calificaciones** | El docente elige su curso y sección, crea **tareas** por bimestre, califica a sus alumnos y cierra las notas del bimestre, que alimentan la boleta. Solo ve los cursos que tiene asignados. |
 | **Asistencias** | Presente, tardanza o falta por sección y fecha. |
 | **Pagos y actividades** | Actividades con monto, cobros generados por sección y registro de pagos. |
 | **Reportes** | Resumen, rendimiento por sección y exportación a CSV. |
-| **Estructura académica** | Años lectivos, grados, secciones con aforo, cursos y asignación de docentes con control de carga y de cruces de horario. |
+| **Estructura académica** | Años lectivos, grados, secciones con aforo, cursos y asignación de docentes con control de carga y de cruces de horario. | Incluye **unidades de aprendizaje** y **programación semanal** de cada curso.
 | **Docentes** | Directorio y ficha con DNI, especialidad y secciones asignadas. |
 | **Seguridad** | Usuarios, roles y permisos por módulo, con alcance por sección. |
+| **Configuración** | Parámetros del sistema (institución, nota mínima, jornada y horas pedagógicas, carga docente), **bimestres** del año y **claves de API** para integrar otros sistemas. |
 
 ### Matrículas en detalle
 
@@ -107,8 +109,23 @@ Icono de intercambio en la fila, elige la sección destino (solo del mismo grado
 1. *Estructura académica → Años lectivos*: crea el nuevo año.
 2. *Matrículas → Promoción masiva*: elige origen y destino, revisa la vista previa y pulsa **Ejecutar promoción**.
 
-**Registrar notas y asistencia**
-*Calificaciones* y *Asistencias*: elige sección, curso o fecha, completa y guarda. Los docentes solo ven sus secciones.
+**Calificar por tareas (docente)**
+1. *Calificaciones*: elige tu sección y curso (solo aparecen los que tienes asignados) y el bimestre.
+2. **Nueva tarea**: título, indicaciones, unidad, fecha de entrega y peso. Por ejemplo: "Realizar una infografía del arte del Perú en la época virreinal".
+3. **Calificar**: pon la nota de 0 a 20 a cada alumno (y un comentario si quieres) y guarda.
+4. Repite con las demás tareas. El *Cuadro del bimestre* muestra el promedio ponderado de cada alumno.
+5. **Cerrar notas del bimestre**: registra el promedio en la boleta. Si cambias una nota, vuelve a cerrar.
+
+La administración imprime las **libretas** de toda una sección en *Reportes → Libretas por sección*.
+
+**Registrar asistencia**
+*Asistencias*: elige sección y fecha, marca presente, tardanza o falta y guarda.
+
+**Programar un curso (administración)**
+*Estructura académica → Cursos → Programación*: define las unidades de aprendizaje y escribe el tema de cada sesión (2 por semana) desde el inicio del año escolar. Los docentes la consultan en modo lectura desde Calificaciones.
+
+**Ajustar el sistema (administración)**
+*Configuración*: parámetros generales, fechas de los 4 bimestres (y cerrarlos al terminar el periodo) y claves de API.
 
 ---
 
@@ -119,7 +136,7 @@ Cada rol define un nivel por módulo (*Sin acceso*, *Lectura* o *Edición*) y si
 | Rol | Alcance |
 |---|---|
 | **ADMIN** | Todos los módulos con edición y todas las secciones. |
-| **DOCENTE** | Tablero y estudiantes en lectura; notas y asistencia con edición, solo en sus secciones. |
+| **DOCENTE** | Tablero y estudiantes en lectura; calificaciones y asistencia con edición, solo en sus secciones y **únicamente en los cursos que tiene asignados**. |
 
 Protecciones: nadie puede desactivarse ni quitarse su propio rol, y siempre queda al menos un administrador activo.
 
@@ -135,9 +152,30 @@ Archivo `src/main/resources/application.properties` (o variables de entorno dond
 | `suntur.db.url` / `.user` / `.password` | MySQL local, `root`, vacío | Conexión (variables `SUNTUR_DB_URL`, `SUNTUR_DB_USER`, `SUNTUR_DB_PASSWORD`). |
 | `suntur.seed-demo` | `true` | Carga datos de ejemplo si la base está vacía. Poner `false` en producción. |
 | `suntur.anio` | vacío | Fija el año académico. Vacío usa el año marcado como actual. |
-| `suntur.carga-maxima-horas` | `30` | Horas semanales máximas por docente. |
+| `suntur.carga-maxima-horas` | `30` | Valor inicial de la carga máxima semanal por docente (después se cambia en Configuración). |
+
+Los demás parámetros (nombre de la institución, nota mínima, jornada, minutos por hora pedagógica, sesiones por semana) se cambian desde **Configuración** en la aplicación, sin tocar archivos.
 
 Para personalizar la **constancia** con el logo de la institución, copia la imagen en `src/main/resources/static/img/logo-ie.png`.
+
+---
+
+## API de integración
+
+Otros sistemas pueden **consultar** los datos de Suntur por HTTP (solo lectura, JSON). Cada sistema usa su propia clave, creada en *Configuración → API e integraciones* y enviada en el encabezado `X-API-Key`.
+
+```bash
+curl -H "X-API-Key: sk_tu_clave" "http://localhost:8080/api/v1/matriculas?anio=2026&estado=ACTIVA"
+```
+
+| Recurso | Descripción |
+|---|---|
+| `GET /api/v1/estado` | Estado del servicio |
+| `GET /api/v1/estudiantes?texto=` · `/estudiantes/{dni}` | Buscar estudiantes · un estudiante por DNI |
+| `GET /api/v1/matriculas?anio=&estado=` · `/matriculas/{id}/boleta` | Matrículas del año · boleta de notas |
+| `GET /api/v1/secciones?anio=` · `/cursos` · `/periodos?anio=` · `/docentes` | Estructura académica y docentes |
+
+Sin clave o con una clave inválida responde `401`; los métodos distintos de GET responden `405`. Las claves se guardan cifradas (hash SHA-256) y se pueden desactivar o eliminar en cualquier momento. Esta versión permite que otros sistemas consulten Suntur; no envía datos a servicios externos (por ejemplo, SIAGIE).
 
 ---
 

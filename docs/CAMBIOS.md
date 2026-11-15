@@ -43,10 +43,6 @@ Años lectivos, catálogo de grados, secciones con aforo, cursos y asignación d
 - `NegocioException` pasa a `com.suntur.exception` y las validaciones compartidas a `com.suntur.util`.
 - Sin cambios de comportamiento. Detalle en `docs/ARQUITECTURA.md`.
 
-## Próximos pasos
-
-Gráficos de tendencia (matrículas y asistencia por mes) y exportación del tablero.
-
 ## 7. Tablero renovado
 
 - Saludo y fecha, y cuatro indicadores: estudiantes activos, matrículas del año (activas / en revisión / observadas), vacantes disponibles y monto por cobrar.
@@ -54,3 +50,18 @@ Gráficos de tendencia (matrículas y asistencia por mes) y exportación del tab
 - **Requiere atención:** expedientes incompletos, matrículas observadas, secciones sin vacantes, pagos por cobrar y asistencia sin registrar, cada uno con enlace a su módulo (según permisos).
 - **Ocupación de aforo** y **promedio de notas por sección** como barras, con la línea del mínimo aprobatorio (11).
 - Los docentes ven solo sus secciones. Diseño responsivo.
+
+## 8. Docencia, programación y configuración
+
+- **Calificaciones por tareas:** el docente elige sección, curso y bimestre; crea tareas (título, indicaciones, unidad, fecha de entrega, peso), califica a cada alumno (0 a 20, con comentario opcional) y **cierra las notas del bimestre**, que se registran en la boleta como promedio ponderado.
+- **Solo sus cursos:** un docente únicamente ve y califica los cursos que tiene asignados en Estructura académica; el administrador ve todos.
+- **Bimestres:** el año se divide en 4 periodos (se generan solos y se ajustan en Configuración). Un bimestre cerrado deja de admitir tareas y notas.
+- **Unidades de aprendizaje y programación semanal** por curso: unidades por bimestre y sesiones (2 por semana) desde el inicio del año escolar; los docentes la consultan en lectura.
+- **Libretas** de toda una sección, imprimibles (una por página), en Reportes.
+- **Configuración** (módulo nuevo, solo administrador): parámetros generales (institución, nota mínima, jornada, minutos por hora pedagógica, carga máxima docente, sesiones por semana), bimestres y **claves de API**.
+- **API de integración v1** (solo lectura, JSON, protegida con `X-API-Key`): estudiantes, matrículas, boletas, secciones, cursos, periodos y docentes.
+- Base de datos: 7 tablas nuevas (`configuracion`, `periodo`, `unidad_aprendizaje`, `sesion_clase`, `tarea`, `tarea_nota`, `api_key`) que la aplicación crea sola al iniciar.
+
+## Próximos pasos
+
+Gráficos de tendencia (matrículas y asistencia por mes), exportación del tablero y recordatorios de tareas para los alumnos.

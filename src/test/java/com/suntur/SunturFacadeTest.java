@@ -13,10 +13,18 @@ import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
 import com.suntur.model.academico.Seccion;
+import com.suntur.model.evaluacion.Tarea;
+import com.suntur.model.seguridad.Usuario;
+import com.suntur.service.academico.PeriodoService;
+import com.suntur.service.academico.ProgramacionService;
+import com.suntur.service.configuracion.ApiKeyService;
+import com.suntur.service.configuracion.ConfiguracionService;
+import com.suntur.service.evaluacion.TareaService;
 import com.suntur.model.estudiante.Estudiante;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -145,5 +153,105 @@ class SunturFacadeTest {
         assertEquals("ACTIVA", promovida.getEstado());
         // Ejecutarla de nuevo no duplica matrículas
         assertEquals(0, facade.ejecutarPromocion(año, nuevo, true)[0]);
+    }
+    @Autowired
+    private TareaService tareas;
+    @Autowired
+    private PeriodoService periodos;
+    @Autowired
+    private ProgramacionService programacion;
+    @Autowired
+    private ConfiguracionService configuracion;
+    @Autowired
+    private ApiKeyService apiKeys;
+
+    @Test
+    void docenteSoloVeSusCursosYCalificaPorTareasHastaLaBoleta() {
+        int año = facade.añoActual();
+        Usuario docente = facade.autenticar(DatabaseInitializer.DOCENTE_CORREO, DatabaseInitializer.DOCENTE_CLAVE);
+        Usuario admin = facade.autenticar(DatabaseInitializer.ADMIN_CORREO, DatabaseInitializer.ADMIN_CLAVE);
+        Seccion seccion = facade.listarSecciones().get(0);
+
+        // El docente solo ve los 2 cursos que tiene asignados; el administrador ve los 8
+        var susCursos = tareas.cursosDe(docente, año, seccion.getId());
+        assertEquals(2, susCursos.size());
+        assertEquals(8, tareas.cursosDe(admin, año, seccion.getId()).size());
+        var ingles = facade.listarCursos().stream().filter(c -> c.getNombre().equals("Inglés")).findFirst().orElseThrow();
+        assertThrows(NegocioException.class, () -> tareas.exigirAcceso(docente, año, seccion.getId(), ingles.getId()));
+        assertEquals(1, tareas.seccionesDe(docente, año).size());
+
+        // Tarea con unidad, calificación y promedio ponderado (peso 2 y peso 1)
+        var matematica = susCursos.stream().filter(c -> c.getNombre().equals("Matemática")).findFirst().orElseThrow();
+        facade.listarCursos(); // catálogo disponible
+        programacion.guardarUnidad(año, matematica.getId(), 0, 1, "Números y operaciones", null, 1);
+        int unidadId = programacion.unidades(año, matematica.getId()).get(0).getId();
+
+        Tarea t1 = new Tarea();
+        t1.setAño(año); t1.setSeccionId(seccion.getId()); t1.setCursoId(matematica.getId()); t1.setBimestre(1);
+        t1.setTitulo("Infografía de números"); t1.setPeso(2); t1.setUnidadId(unidadId);
+        int id1 = tareas.crear(docente, t1);
+        Tarea t2 = new Tarea();
+        t2.setAño(año); t2.setSeccionId(seccion.getId()); t2.setCursoId(matematica.getId()); t2.setBimestre(1);
+        t2.setTitulo("Práctica calificada"); t2.setPeso(1);
+        int id2 = tareas.crear(docente, t2);
+
+        var alumno = tareas.notas(tareas.obtener(id1)).get(0);
+        int mat = alumno.getMatriculaId();
+        assertThrows(NegocioException.class, () -> tareas.calificar(docente, id1, java.util.Map.of(mat, "21"), java.util.Map.of()));
+        tareas.calificar(docente, id1, java.util.Map.of(mat, "16"), java.util.Map.of(mat, "Muy completa"));
+        tareas.calificar(docente, id2, java.util.Map.of(mat, "10"), java.util.Map.of());
+        var fila = tareas.matriz(año, seccion.getId(), matematica.getId(), 1).getFilas().stream()
+                .filter(f -> f.getMatriculaId() == mat).findFirst().orElseThrow();
+        assertEquals(14.0, fila.getPromedio(), 0.001);          // (16*2 + 10*1) / 3
+        assertTrue(fila.getNotaRegistrada() == null || fila.isDesactualizada());
+
+        // El cierre del bimestre registra la nota que sale en la boleta
+        assertTrue(tareas.cerrarNotasBimestre(docente, año, seccion.getId(), matematica.getId(), 1) >= 1);
+        var filaBoleta = facade.boleta(mat).getFilas().stream().filter(f -> f.getCurso().equals("Matemática")).findFirst().orElseThrow();
+        assertEquals(14, filaBoleta.getB1());
+
+        // Bimestre cerrado: ya no se crean tareas ni se califica
+        periodos.cambiarEstado(año, 1, true);
+        Tarea t3 = new Tarea();
+        t3.setAño(año); t3.setSeccionId(seccion.getId()); t3.setCursoId(matematica.getId()); t3.setBimestre(1); t3.setTitulo("Tarde");
+        assertThrows(NegocioException.class, () -> tareas.crear(docente, t3));
+        assertThrows(NegocioException.class, () -> tareas.calificar(docente, id1, java.util.Map.of(mat, "18"), java.util.Map.of()));
+        periodos.cambiarEstado(año, 1, false);
+    }
+
+    @Test
+    void configuracionProgramacionYClavesDeApi() {
+        int año = facade.añoActual();
+        // Parámetros: validación y valor por defecto
+        assertEquals(11, configuracion.entero(ConfiguracionService.NOTA_MINIMA));
+        assertThrows(NegocioException.class, () -> configuracion.guardar(java.util.Map.of("notas.minima", "25")));
+        configuracion.guardar(java.util.Map.of("notas.minima", "12", "ie.nombre", "I.E. de prueba"));
+        assertEquals(12, configuracion.entero(ConfiguracionService.NOTA_MINIMA));
+        configuracion.restablecerTodo();
+        assertEquals(11, configuracion.entero(ConfiguracionService.NOTA_MINIMA));
+
+        // Bimestres: 4 periodos consecutivos dentro del año
+        var bim = periodos.periodos(año);
+        assertEquals(4, bim.size());
+        assertTrue(bim.get(1).getFechaInicio().isAfter(bim.get(0).getFechaFin()));
+
+        // Programación: semanas desde el inicio del año con 2 sesiones por semana
+        var curso = facade.listarCursos().get(0);
+        var semanas = programacion.semanas(año, curso.getId());
+        assertTrue(semanas.size() > 30);
+        assertEquals(2, semanas.get(0).getSesiones().size());
+        assertTrue(!semanas.get(0).getFin().isBefore(semanas.get(0).getInicio()), "la semana 1 debe terminar después de empezar");
+        assertTrue(semanas.get(0).getInicio().getDayOfWeek().getValue() <= 5, "la semana 1 empieza en día hábil");
+        programacion.guardarSesiones(año, curso.getId(), java.util.Map.of("s_1_1", "Presentación del curso", "s_1_2", ""));
+        assertEquals("Presentación del curso", programacion.semanas(año, curso.getId()).get(0).getSesiones().get(0).getTitulo());
+        assertThrows(NegocioException.class, () -> programacion.guardarSesiones(año, curso.getId(), java.util.Map.of("s_1_1", "x", "u_1_1", "99999")));
+
+        // Claves de API: se valida el hash, y desactivada deja de servir
+        String clave = apiKeys.crear("Sistema de prueba");
+        assertNotNull(apiKeys.validar(clave));
+        assertNull(apiKeys.validar("sk_no_existe"));
+        int id = apiKeys.listar().stream().filter(k -> k.getNombre().equals("Sistema de prueba")).findFirst().orElseThrow().getId();
+        apiKeys.cambiarActivo(id, false);
+        assertNull(apiKeys.validar(clave));
     }
 }
