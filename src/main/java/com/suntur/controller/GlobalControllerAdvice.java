@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import com.suntur.config.AuthInterceptor;
 import com.suntur.dao.DaoException;
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.Usuario;
+import com.suntur.model.seguridad.Usuario;
 
 /** Datos comunes a todas las vistas (usuario, permisos del rol y año académico) y errores técnicos. */
 @ControllerAdvice

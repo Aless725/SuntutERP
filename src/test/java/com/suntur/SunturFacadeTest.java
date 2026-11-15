@@ -1,10 +1,5 @@
 package com.suntur;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
@@ -13,12 +8,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.suntur.config.DatabaseInitializer;
-import com.suntur.dto.BoletaDTO;
-import com.suntur.dto.MatriculaDTO;
+import com.suntur.dto.evaluacion.BoletaDTO;
+import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.Estudiante;
-import com.suntur.model.Seccion;
+import com.suntur.model.academico.Seccion;
+import com.suntur.model.estudiante.Estudiante;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Prueba de integración de la fachada contra H2 en memoria (perfil "h2"). */
 @SpringBootTest

@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.suntur.config.AuthInterceptor;
-import com.suntur.dto.PromedioSeccionDTO;
+import com.suntur.dto.reporte.PromedioSeccionDTO;
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.Seccion;
+import com.suntur.model.academico.Seccion;
 
 @Controller
 public class DashboardController {

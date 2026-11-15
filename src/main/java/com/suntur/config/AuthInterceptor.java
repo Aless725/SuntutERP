@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.Usuario;
+import com.suntur.model.seguridad.Usuario;
 
 /**
  * Protege todas las rutas: exige sesión activa, aplica el permiso del rol sobre cada módulo
