@@ -4,10 +4,17 @@
 <c:set var="nav" value="estudiantes"/>
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
 <nav class="subnav" aria-label="Submódulos de estudiantes">
     <a class="activo" href="${ctx}/estudiantes">Directorio</a>
     <c:if test="${permisos['MATRICULAS'] != null}"><a href="${ctx}/matriculas">Matrículas</a></c:if>
 </nav>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <c:url var="urlExportar" value="/estudiantes/exportar"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/><c:param name="anio" value="${anioFiltro}"/><c:param name="seccionId" value="${seccionId}"/><c:param name="cursoId" value="${cursoId}"/></c:url>
+    <a class="btn btn-outline-secondary" href="${urlExportar}"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar Excel</a>
+    <c:if test="${permisos['ESTUDIANTES'] == 'EDICION'}"><a class="btn btn-outline-secondary" href="${ctx}/estudiantes/importar"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>Importar desde Excel</a></c:if>
+</div>
+</div>
 
 <form class="card filtros mb-3" method="get" action="${ctx}/estudiantes" data-skeleton="#listado">
     <div class="row g-2 align-items-end">

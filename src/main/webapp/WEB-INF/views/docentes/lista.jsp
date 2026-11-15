@@ -30,29 +30,33 @@
 
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
     <p class="mb-0 text-muted"><strong class="text-body">${docentes.size()}</strong> persona(s) del personal</p>
+    <c:url var="urlExpD" value="/docentes/exportar"><c:param name="q" value="${q}"/><c:param name="estado" value="${estado}"/></c:url>
+    <a class="btn btn-outline-secondary" href="${urlExpD}"><span class="material-symbols-outlined" aria-hidden="true">download</span>Exportar Excel</a>
     <c:if test="${permisos['SEGURIDAD'] == 'EDICION'}"><a class="btn btn-outline-secondary" href="${ctx}/seguridad/usuarios/nuevo"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Nueva cuenta</a></c:if>
 </div>
 
 <div class="card" id="listado">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Apellidos y nombres</th><th>DNI</th><th>Especialidad</th><th>Teléfono</th><th>Secciones</th><th class="text-end">Acciones</th></tr></thead>
+            <thead><tr><th>Apellidos y nombres</th><th>DNI</th><th>Especialidad</th><th>Teléfono</th><th>Condición</th><th>Carga semanal</th><th>Secciones</th><th class="text-end">Acciones</th></tr></thead>
             <tbody>
             <c:forEach var="d" items="${docentes}">
                 <tr>
-                    <td><strong><c:out value="${d.nombreCompleto}"/></strong>
+                    <td><a class="enlace-fila" href="${ctx}/docentes/${d.id}"><c:out value="${d.nombreCompleto}"/></a>
                         <c:if test="${!d.activo}"> <span class="etiqueta-estado e-anulada">Inactivo</span></c:if>
                         <div class="text-muted small"><c:out value="${d.correo}"/> · <c:out value="${d.rol}"/></div></td>
                     <td><c:out value="${empty d.dni ? '—' : d.dni}"/></td>
                     <td><c:out value="${empty d.especialidad ? '—' : d.especialidad}"/></td>
                     <td><c:out value="${empty d.telefono ? '—' : d.telefono}"/></td>
+                    <td><c:out value="${d.condicionEtiqueta}"/></td>
+                    <td class="text-nowrap"><c:set var="h" value="${empty horasPorDocente[d.id] ? 0 : horasPorDocente[d.id]}"/><span class="${h > cargaMaxima ? 'texto-error' : ''}">${h} / ${cargaMaxima} h</span></td>
                     <td>${d.numSecciones}</td>
                     <td class="text-end text-nowrap">
                         <c:if test="${permisos['DOCENTES'] == 'EDICION'}"><a class="btn btn-sm btn-outline-secondary" href="${ctx}/docentes/${d.id}/editar"><span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar ficha</a></c:if>
                     </td>
                 </tr>
             </c:forEach>
-            <c:if test="${empty docentes}"><tr><td colspan="6" class="tabla-vacia">No se encontró personal con esos filtros.</td></tr></c:if>
+            <c:if test="${empty docentes}"><tr><td colspan="8" class="tabla-vacia">No se encontró personal con esos filtros.</td></tr></c:if>
             </tbody>
         </table>
     </div>

@@ -1,0 +1,15 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- Cabecera institucional de los documentos imprimibles: logo, nombre, nivel, código modular y UGEL (Configuración > Institución). --%>
+<header class="cabecera">
+    <div class="escudo">
+        <c:if test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="Logo de la I.E." width="64" height="64" style="object-fit:contain"></c:if>
+        <span class="material-symbols-outlined" aria-hidden="true">school</span>
+    </div>
+    <div>
+        <div class="ie"><c:out value="${ie.nombre}"/></div>
+        <div class="ie-sub"><c:out value="${empty ie.nivel ? 'Institución Educativa · Educación Básica Regular' : ie.nivel}"/></div>
+        <c:if test="${not empty ie.codigoModular or not empty ie.ugel}"><div class="ie-sub"><c:if test="${not empty ie.codigoModular}">Código modular <c:out value="${ie.codigoModular}"/></c:if><c:if test="${not empty ie.codigoModular and not empty ie.ugel}"> · </c:if><c:if test="${not empty ie.ugel}"><c:out value="${ie.ugel}"/></c:if></div></c:if>
+        <c:if test="${not empty ie.resolucion}"><div class="ie-sub"><c:out value="${ie.resolucion}"/></div></c:if>
+        <c:if test="${not empty ie.direccion}"><div class="ie-sub"><c:out value="${ie.direccion}"/><c:if test="${not empty ie.telefono}"> · Tel. <c:out value="${ie.telefono}"/></c:if></div></c:if>
+    </div>
+</header>

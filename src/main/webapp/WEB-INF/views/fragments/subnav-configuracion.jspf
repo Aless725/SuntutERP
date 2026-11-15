@@ -1,6 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <nav class="subnav" aria-label="Secciones de configuración">
-    <a class="${sub == 'general' ? 'activo' : ''}" href="${ctx}/configuracion">General</a>
+    <a class="${sub == 'institucion' ? 'activo' : ''}" href="${ctx}/configuracion/institucion">Institución</a>
+    <a class="${sub == 'general' ? 'activo' : ''}" href="${ctx}/configuracion/parametros">Parámetros</a>
     <a class="${sub == 'periodos' ? 'activo' : ''}" href="${ctx}/configuracion/periodos">Bimestres</a>
+    <a class="${sub == 'tramites' ? 'activo' : ''}" href="${ctx}/configuracion/tramites">Trámites</a>
+    <a class="${sub == 'datos' ? 'activo' : ''}" href="${ctx}/configuracion/datos">Datos</a>
     <a class="${sub == 'api' ? 'activo' : ''}" href="${ctx}/configuracion/api">API e integraciones</a>
 </nav>

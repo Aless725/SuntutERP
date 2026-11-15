@@ -16,6 +16,8 @@ public class DocenteDTO {
     private LocalDate fechaIngreso;
     private String direccion;
     private int numSecciones;
+    private String condicion;
+    private String titulo;
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -40,6 +42,12 @@ public class DocenteDTO {
     public String getDireccion() { return direccion; }
     public void setDireccion(String direccion) { this.direccion = direccion; }
     public int getNumSecciones() { return numSecciones; }
+    public String getCondicion() { return condicion; }
+    public void setCondicion(String condicion) { this.condicion = condicion; }
+    /** Título profesional o grado académico. */
+    public String getTitulo() { return titulo; }
+    public void setTitulo(String titulo) { this.titulo = titulo; }
+    public String getCondicionEtiqueta() { return "NOMBRADO".equals(condicion) ? "Nombrado" : "CONTRATADO".equals(condicion) ? "Contratado" : "—"; }
     public void setNumSecciones(int numSecciones) { this.numSecciones = numSecciones; }
 
     public String getNombreCompleto() { return apellidos + ", " + nombres; }

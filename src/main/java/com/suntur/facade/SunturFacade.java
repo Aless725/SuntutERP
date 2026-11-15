@@ -351,8 +351,8 @@ public class SunturFacade {
         return docenteService.obtenerDocente(usuarioId);
     }
 
-    public void guardarPerfilDocente(int usuarioId, String dni, String telefono, String especialidad, LocalDate fechaIngreso, String direccion, Set<Integer> secciones) {
-        docenteService.guardarPerfilDocente(usuarioId, dni, telefono, especialidad, fechaIngreso, direccion, secciones);
+    public void guardarPerfilDocente(int usuarioId, String dni, String telefono, String especialidad, LocalDate fechaIngreso, String direccion, String condicion, String titulo, Set<Integer> secciones) {
+        docenteService.guardarPerfilDocente(usuarioId, dni, telefono, especialidad, fechaIngreso, direccion, condicion, titulo, secciones);
     }
 
     // ---------------------------------------------------------------- Catálogo de grados.

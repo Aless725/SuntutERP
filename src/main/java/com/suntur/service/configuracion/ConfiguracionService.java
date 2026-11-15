@@ -28,6 +28,18 @@ public class ConfiguracionService {
     public static final String CARGA_MAXIMA = "docentes.carga_maxima";
     public static final String SESIONES_SEMANA = "programacion.sesiones_por_semana";
     public static final String SEMANAS_INICIALES = "programacion.semanas_iniciales";
+    public static final String IE_CODIGO = "ie.codigo_modular";
+    public static final String IE_NIVEL = "ie.nivel";
+    public static final String IE_UGEL = "ie.ugel";
+    public static final String IE_DIRECCION = "ie.direccion";
+    public static final String IE_CIUDAD = "ie.ciudad";
+    public static final String IE_TELEFONO = "ie.telefono";
+    public static final String IE_CORREO = "ie.correo";
+    public static final String IE_DIRECTOR = "ie.director";
+    public static final String IE_RESOLUCION = "ie.resolucion";
+    public static final String IE_LEMA = "ie.lema";
+    public static final String ASIS_MINIMO = "asistencia.minimo_porcentaje";
+    public static final String ASIS_ALERTA = "asistencia.alerta_faltas";
 
     /** Definición de un parámetro: dónde se muestra, cómo se valida y su valor por defecto. */
     private record Definicion(String clave, String grupo, String etiqueta, String ayuda, String tipo,
@@ -42,6 +54,16 @@ public class ConfiguracionService {
             new Definicion(IE_NOMBRE, "Institución", "Nombre de la institución",
                 "Se muestra en el menú, en la constancia y en las libretas.", "texto",
                 "I.E. San José Marello N° 1220", 3, 120),
+            opcional(IE_CODIGO, "Código modular", "Código modular de la institución (aparece en certificados y constancias).", 20),
+            opcional(IE_NIVEL, "Nivel o modalidad", "Ejemplo: Educación Básica Regular - Primaria.", 80),
+            opcional(IE_UGEL, "UGEL", "Unidad de Gestión Educativa Local a la que pertenece.", 80),
+            opcional(IE_RESOLUCION, "Resolución de creación", "Ejemplo: R.D. N° 0123-2001-ED.", 100),
+            opcional(IE_DIRECCION, "Dirección", "Domicilio de la institución.", 150),
+            opcional(IE_CIUDAD, "Ciudad o distrito", "Se usa como lugar de emisión en los documentos (Ejemplo: Lima).", 60),
+            opcional(IE_TELEFONO, "Teléfono", "Teléfono de contacto.", 30),
+            opcional(IE_CORREO, "Correo institucional", "Correo de contacto.", 120),
+            opcional(IE_DIRECTOR, "Director(a)", "Nombre completo; aparece en la firma de constancias y certificados.", 100),
+            opcional(IE_LEMA, "Lema", "Frase institucional (opcional).", 120),
             new Definicion(NOTA_MINIMA, "Evaluación", "Nota mínima aprobatoria",
                 "Un alumno con promedio igual o mayor a este valor aprueba (escala de 0 a 20). Se usa en la promoción masiva.",
                 "numero", "11", 1, 20),
@@ -55,11 +77,34 @@ public class ConfiguracionService {
             new Definicion(CARGA_MAXIMA, "Horarios y docentes", "Carga máxima semanal por docente (horas)",
                 "Tope de horas pedagógicas que se le puede asignar a un docente por semana.",
                 "numero", String.valueOf(cargaMaximaInicial), 1, 60),
+            new Definicion(ASIS_MINIMO, "Asistencia", "Asistencia mínima requerida (%)",
+                "Porcentaje de asistencia por debajo del cual un alumno aparece en riesgo en el reporte de asistencia.",
+                "numero", "85", 50, 100),
+            new Definicion(ASIS_ALERTA, "Asistencia", "Faltas injustificadas para alertar",
+                "Cantidad de faltas sin justificar a partir de la cual un alumno aparece en riesgo.", "numero", "3", 1, 60),
             new Definicion(SESIONES_SEMANA, "Programación curricular", "Sesiones por semana",
                 "Cuántas sesiones de clase se planifican por curso cada semana.", "numero", "2", 1, 5),
             new Definicion(SEMANAS_INICIALES, "Programación curricular", "Semanas visibles al abrir",
                 "Cuántas semanas se muestran desplegadas al abrir la programación de un curso.", "numero", "3", 1, 12)
         );
+    }
+
+    // Caché corta: los parámetros se leen en cada página (nombre, logo...) y casi nunca cambian.
+    private volatile Map<String, String> cache;
+    private volatile long cacheHasta;
+
+    private Map<String, String> guardados() {
+        Map<String, String> c = cache;
+        if (c == null || System.currentTimeMillis() > cacheHasta) {
+            c = dao.todos();
+            cache = c;
+            cacheHasta = System.currentTimeMillis() + 15_000;
+        }
+        return c;
+    }
+
+    private void invalidar() {
+        cache = null;
     }
 
     // ------------------------------------------------------------------ Lectura
@@ -69,7 +114,7 @@ public class ConfiguracionService {
     }
 
     public String texto(String clave) {
-        String v = dao.todos().get(clave);
+        String v = guardados().get(clave);
         return v == null || v.isBlank() ? definicion(clave).porDefecto() : v;
     }
 
@@ -90,7 +135,7 @@ public class ConfiguracionService {
     }
 
     public List<ParametroDTO> listar() {
-        Map<String, String> guardados = dao.todos();
+        Map<String, String> guardados = guardados();
         List<ParametroDTO> lista = new ArrayList<>();
         for (Definicion d : definiciones) {
             String valor = guardados.getOrDefault(d.clave(), d.porDefecto());
@@ -126,10 +171,22 @@ public class ConfiguracionService {
                 dao.guardar(clave, valor);
             }
         });
+        invalidar();
+    }
+
+    /** Restablece los parámetros de la página Parámetros (no toca los datos de la institución). */
+    public void restablecerParametros() {
+        definiciones.stream().filter(d -> !"Institución".equals(d.grupo())).forEach(d -> dao.restablecer(d.clave()));
+        invalidar();
     }
 
     public void restablecerTodo() {
         definiciones.forEach(d -> dao.restablecer(d.clave()));
+        invalidar();
+    }
+
+    private static Definicion opcional(String clave, String etiqueta, String ayuda, int max) {
+        return new Definicion(clave, "Institución", etiqueta, ayuda, "texto", "", 0, max);
     }
 
     private static String normalizar(Definicion d, String valor) {

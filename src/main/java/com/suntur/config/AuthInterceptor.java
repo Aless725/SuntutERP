@@ -30,12 +30,18 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private static final Pattern ID_ESTUDIANTE = Pattern.compile("^/estudiantes/(\\d+)(/.*)?$");
     private static final Pattern ID_MATRICULA = Pattern.compile("^/(?:matriculas|reportes/boleta)/(\\d+)(/.*)?$");
-    private static final Pattern ALTA_O_EDICION = Pattern.compile(".*/(nuevo|nueva|editar)$");
+    private static final Pattern ALTA_O_EDICION = Pattern.compile(".*/(nuevo|nueva|editar|importar|duplicar)$");
 
     private final SunturFacade facade;
 
     public AuthInterceptor(SunturFacade facade) {
         this.facade = facade;
+    }
+
+    /** Permisos por módulo del usuario de la petición actual. */
+    @SuppressWarnings("unchecked")
+    public static Map<String, String> permisosDe(HttpServletRequest request) {
+        return (Map<String, String>) request.getAttribute(ATR_PERMISOS);
     }
 
     /** Secciones visibles para el usuario de la petición actual; null = todas. */

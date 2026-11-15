@@ -78,9 +78,10 @@ CREATE TABLE IF NOT EXISTS asistencia (
     matricula_id  INT      NOT NULL,
     fecha         DATE     NOT NULL,
     estado        CHAR(1)  NOT NULL,
+    observacion   VARCHAR(120),
     CONSTRAINT fk_asistencia_matricula FOREIGN KEY (matricula_id) REFERENCES matricula (id),
     CONSTRAINT uq_asistencia UNIQUE (matricula_id, fecha),
-    CONSTRAINT ck_asistencia_estado CHECK (estado IN ('P', 'T', 'F'))
+    CONSTRAINT ck_asistencia_estado_v2 CHECK (estado IN ('P', 'T', 'F', 'J'))
 );
 
 CREATE TABLE IF NOT EXISTS actividad (
@@ -139,6 +140,8 @@ CREATE TABLE IF NOT EXISTS perfil_docente (
     especialidad   VARCHAR(80),
     fecha_ingreso  DATE,
     direccion      VARCHAR(150),
+    condicion      VARCHAR(12),
+    titulo         VARCHAR(100),
     CONSTRAINT fk_perfil_docente_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
 );
 
@@ -288,4 +291,53 @@ CREATE TABLE IF NOT EXISTS api_key (
     activo      BOOLEAN     NOT NULL DEFAULT TRUE,
     creado_en   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     ultimo_uso  TIMESTAMP   NULL
+);
+
+-- Archivos de la institución (logo). Se guardan en la base para que el respaldo de la BD los incluya.
+CREATE TABLE IF NOT EXISTS institucion_archivo (
+    clave       VARCHAR(30) PRIMARY KEY,
+    tipo        VARCHAR(40) NOT NULL,
+    datos       LONGBLOB    NOT NULL,
+    actualizado TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Trámites: catálogo de tipos, solicitudes y su historial de estados
+CREATE TABLE IF NOT EXISTS tramite_tipo (
+    codigo         VARCHAR(30)  PRIMARY KEY,
+    nombre         VARCHAR(80)  NOT NULL,
+    descripcion    VARCHAR(200),
+    costo          DECIMAL(8,2) NOT NULL DEFAULT 0,
+    dias_atencion  INT          NOT NULL DEFAULT 3,
+    activo         BOOLEAN      NOT NULL DEFAULT TRUE,
+    orden          INT          NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS tramite (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    codigo           VARCHAR(20)  NOT NULL UNIQUE,
+    tipo             VARCHAR(30)  NOT NULL,
+    estudiante_id    INT          NOT NULL,
+    solicitante      VARCHAR(120),
+    detalle          VARCHAR(200),
+    estado           VARCHAR(12)  NOT NULL DEFAULT 'SOLICITADO',
+    costo            DECIMAL(8,2) NOT NULL DEFAULT 0,
+    pagado           BOOLEAN      NOT NULL DEFAULT FALSE,
+    fecha_pago       DATE,
+    fecha_solicitud  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_limite     DATE,
+    fecha_entrega    TIMESTAMP    NULL,
+    creado_por       INT,
+    CONSTRAINT fk_tramite_tipo FOREIGN KEY (tipo) REFERENCES tramite_tipo (codigo),
+    CONSTRAINT fk_tramite_estudiante FOREIGN KEY (estudiante_id) REFERENCES estudiante (id),
+    CONSTRAINT ck_tramite_estado CHECK (estado IN ('SOLICITADO', 'EN_PROCESO', 'LISTO', 'ENTREGADO', 'RECHAZADO'))
+);
+
+CREATE TABLE IF NOT EXISTS tramite_historial (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    tramite_id  INT          NOT NULL,
+    estado      VARCHAR(12)  NOT NULL,
+    comentario  VARCHAR(250),
+    usuario_id  INT,
+    fecha       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_tramite_historial FOREIGN KEY (tramite_id) REFERENCES tramite (id) ON DELETE CASCADE
 );

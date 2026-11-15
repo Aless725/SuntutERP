@@ -28,15 +28,16 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 |---|---|
 | **Tablero** | Indicadores del año, asistencia de hoy con porcentaje, lista de **pendientes** (expedientes, observadas, secciones llenas, pagos), ocupación de aforo y promedio de notas por sección. |
 | **Matrículas** | Registro con **checklist de expediente**, estados, **constancia imprimible**, **cambio de sección** y **promoción masiva** de año. |
-| **Estudiantes** | Búsqueda con filtros, ficha central (matrículas, asistencia y pagos), alta, edición y baja. |
+| **Estudiantes** | Búsqueda con filtros, ficha central (matrículas, asistencia y pagos), alta, edición y baja. **Importación masiva desde una plantilla de Excel** (con vista previa y validación) y exportación a Excel. |
 | **Calificaciones** | El docente elige su curso y sección, crea **tareas** por bimestre, califica a sus alumnos y cierra las notas del bimestre, que alimentan la boleta. Solo ve los cursos que tiene asignados. |
-| **Asistencias** | Presente, tardanza o falta por sección y fecha. |
+| **Asistencias** | Presente, tardanza, falta o **falta justificada** (con motivo) por sección y fecha; **reporte por rango de fechas** con porcentaje por alumno, alertas de riesgo y exportación a Excel. |
+| **Trámites** | Bandeja central de solicitudes: matrícula y ratificación, traslado, certificado oficial de estudios, constancia de estudios, de conducta y de tercio superior. Flujo con historial, costo, plazo y **documento imprimible** con el logo de la institución. |
 | **Pagos y actividades** | Actividades con monto, cobros generados por sección y registro de pagos. |
-| **Reportes** | Resumen, rendimiento por sección y exportación a CSV. |
+| **Reportes** | Resumen, rendimiento por sección, libretas y **exportación a Excel** (reporte institucional de varias hojas, matrículas, pagos, notas por sección). |
 | **Estructura académica** | Años lectivos, grados, secciones con aforo, cursos y asignación de docentes con control de carga y de cruces de horario. | Incluye **unidades de aprendizaje** y **programación semanal** de cada curso.
-| **Docentes** | Directorio y ficha con DNI, especialidad y secciones asignadas. |
-| **Seguridad** | Usuarios, roles y permisos por módulo, con alcance por sección. |
-| **Configuración** | Parámetros del sistema (institución, nota mínima, jornada y horas pedagógicas, carga docente), **bimestres** del año y **claves de API** para integrar otros sistemas. |
+| **Docentes** | Directorio con carga semanal y **ficha completa**: datos, condición laboral, cursos asignados, horas frente al máximo y horario semanal. Exportación a Excel. |
+| **Seguridad** | Usuarios y roles con permisos por módulo y alcance por sección; plantillas de permisos, duplicar y eliminar roles. |
+| **Configuración** | Organizada en secciones: **Institución** (datos, código modular, UGEL, director y **logo**), Parámetros, Bimestres, **Trámites** (costos y plazos), **Datos** (importar/exportar) y API. |
 
 ### Matrículas en detalle
 

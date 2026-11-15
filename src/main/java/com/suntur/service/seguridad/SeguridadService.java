@@ -191,6 +191,26 @@ public class SeguridadService {
                 ? new HashSet<>() : secciones);
     }
 
+    public Map<String, Integer> usuariosPorRol() {
+        return rolDAO.usuariosPorRol();
+    }
+
+    /** Elimina un rol propio (no de sistema) que ya no tiene usuarios. */
+    public void eliminarRol(String codigo) {
+        Rol r = rolDAO.buscar(codigo);
+        if (r == null) {
+            throw new NegocioException("El rol no existe.");
+        }
+        if (r.isSistema() || "ADMIN".equals(codigo) || "DOCENTE".equals(codigo)) {
+            throw new NegocioException("Los roles del sistema no se pueden eliminar.");
+        }
+        int usuarios = rolDAO.usuariosPorRol().getOrDefault(codigo, 0);
+        if (usuarios > 0) {
+            throw new NegocioException("El rol tiene " + usuarios + " usuario(s); reasígnalos a otro rol antes de eliminarlo.");
+        }
+        rolDAO.eliminar(codigo);
+    }
+
     /** Crea o actualiza un rol y sus permisos. El rol ADMIN siempre conserva acceso total. */
     public void guardarRol(Rol r, boolean nuevo, Map<String, String> permisos) {
         if (esVacio(r.getNombre())) {

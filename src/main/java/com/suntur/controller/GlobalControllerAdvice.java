@@ -25,9 +25,19 @@ public class GlobalControllerAdvice {
 
     private final ConfiguracionService configuracion;
 
-    public GlobalControllerAdvice(SunturFacade facade, ConfiguracionService configuracion) {
+    private final com.suntur.service.configuracion.InstitucionService institucion;
+
+    public GlobalControllerAdvice(SunturFacade facade, ConfiguracionService configuracion,
+                                  com.suntur.service.configuracion.InstitucionService institucion) {
         this.facade = facade;
         this.configuracion = configuracion;
+        this.institucion = institucion;
+    }
+
+    /** Identidad completa de la institución (logo, código modular, director...) para menús y documentos. */
+    @ModelAttribute("ie")
+    public com.suntur.dto.configuracion.InstitucionDTO ie() {
+        return institucion.datos();
     }
 
     /** Nombre de la institución (Configuración > General) para el menú y los documentos. */

@@ -37,13 +37,28 @@
     </div>
 
     <div class="card-header"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Permisos por módulo</div>
+    <div class="card-body border-bottom d-flex flex-wrap gap-2 align-items-center" id="herramientasPermisos">
+        <label class="form-label mb-0" for="plantilla">Partir de una plantilla</label>
+        <select class="form-select" id="plantilla" style="width:auto;min-width:220px">
+            <option value="">Elegir…</option>
+            <option value="secretaria">Secretaría (matrículas, trámites, estudiantes)</option>
+            <option value="direccion">Dirección (todo en lectura + trámites)</option>
+            <option value="auxiliar">Auxiliar (asistencia y estudiantes)</option>
+            <option value="tesoreria">Tesorería (pagos y reportes)</option>
+            <option value="lectura">Solo consulta (todo en lectura)</option>
+        </select>
+        <span class="text-muted small">o aplicar a todos:</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-todos="NONE">Ninguno</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-todos="LECTURA">Lectura</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-todos="EDICION" ${r.codigo == 'ADMIN' ? 'disabled' : ''}>Edición</button>
+    </div>
     <div class="table-responsive">
         <table class="table align-middle tabla-permisos">
             <thead><tr><th>Módulo</th><th class="text-center">Sin acceso</th><th class="text-center">Lectura</th><th class="text-center">Edición</th></tr></thead>
             <tbody>
             <c:forEach var="m" items="${modulos}">
                 <tr>
-                    <td><c:out value="${m.etiqueta}"/></td>
+                    <td><strong><c:out value="${m.etiqueta}"/></strong><c:if test="${m.sensible}"> <span class="chip chip-aviso">Sensible</span></c:if><span class="sub-dato"><c:out value="${m.descripcion}"/></span></td>
                     <td class="text-center"><input type="radio" class="form-check-input" name="nivel_${m.codigo}" value="NONE" aria-label="Sin acceso a ${m.etiqueta}" ${empty r.permisos[m.codigo] ? 'checked' : ''}></td>
                     <td class="text-center"><input type="radio" class="form-check-input" name="nivel_${m.codigo}" value="LECTURA" aria-label="Lectura de ${m.etiqueta}" ${r.permisos[m.codigo] == 'LECTURA' ? 'checked' : ''}></td>
                     <td class="text-center"><input type="radio" class="form-check-input" name="nivel_${m.codigo}" value="EDICION" aria-label="Edición de ${m.etiqueta}" ${r.permisos[m.codigo] == 'EDICION' ? 'checked' : ''} ${r.codigo == 'ADMIN' ? 'disabled' : ''}></td>
@@ -60,4 +75,32 @@
     </div>
 </form>
 
+<script>
+(function () {
+    var PLANTILLAS = {
+        secretaria: { TABLERO: 'LECTURA', ESTUDIANTES: 'EDICION', MATRICULAS: 'EDICION', TRAMITES: 'EDICION', PAGOS: 'LECTURA', REPORTES: 'LECTURA' },
+        direccion: { TABLERO: 'LECTURA', ESTUDIANTES: 'LECTURA', MATRICULAS: 'LECTURA', TRAMITES: 'EDICION', NOTAS: 'LECTURA', ASISTENCIAS: 'LECTURA', PAGOS: 'LECTURA', REPORTES: 'LECTURA', DOCENTES: 'LECTURA', ACADEMICO: 'LECTURA' },
+        auxiliar: { TABLERO: 'LECTURA', ESTUDIANTES: 'LECTURA', ASISTENCIAS: 'EDICION' },
+        tesoreria: { TABLERO: 'LECTURA', ESTUDIANTES: 'LECTURA', PAGOS: 'EDICION', REPORTES: 'LECTURA' },
+        lectura: null
+    };
+    function poner(modulo, nivel) {
+        var r = document.querySelector('input[name="nivel_' + modulo + '"][value="' + nivel + '"]');
+        if (r && !r.disabled) { r.checked = true; }
+    }
+    var modulos = Array.prototype.map.call(document.querySelectorAll('input[name^="nivel_"][value="NONE"]'),
+        function (i) { return i.name.substring(6); });
+    document.querySelectorAll('[data-todos]').forEach(function (b) {
+        b.addEventListener('click', function () { modulos.forEach(function (m) { poner(m, b.getAttribute('data-todos')); }); });
+    });
+    var sel = document.getElementById('plantilla');
+    if (sel) {
+        sel.addEventListener('change', function () {
+            if (!sel.value) { return; }
+            var p = PLANTILLAS[sel.value];
+            modulos.forEach(function (m) { poner(m, p ? (p[m] || 'NONE') : (m === 'SEGURIDAD' || m === 'CONFIGURACION' ? 'NONE' : 'LECTURA')); });
+        });
+    }
+})();
+</script>
 <%@ include file="/WEB-INF/views/fragments/footer.jspf" %>

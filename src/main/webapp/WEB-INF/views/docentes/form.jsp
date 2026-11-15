@@ -30,6 +30,18 @@
                 <label class="form-label" for="direccion">Dirección</label>
                 <input class="form-control" id="direccion" name="direccion" maxlength="150" value="<c:out value='${d.direccion}'/>">
             </div>
+            <div class="col-md-4">
+                <label class="form-label" for="condicion">Condición laboral</label>
+                <select class="form-select" id="condicion" name="condicion">
+                    <option value="">Sin especificar</option>
+                    <option value="NOMBRADO" ${d.condicion == 'NOMBRADO' ? 'selected' : ''}>Nombrado</option>
+                    <option value="CONTRATADO" ${d.condicion == 'CONTRATADO' ? 'selected' : ''}>Contratado</option>
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="titulo">Título profesional</label>
+                <input class="form-control" id="titulo" name="titulo" maxlength="100" value="<c:out value='${d.titulo}'/>" placeholder="Ej.: Licenciado en Educación Primaria">
+            </div>
         </div>
     </div>
 

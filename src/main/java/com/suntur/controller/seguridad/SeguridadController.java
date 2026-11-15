@@ -30,9 +30,11 @@ import com.suntur.model.seguridad.Usuario;
 public class SeguridadController {
 
     private final SunturFacade facade;
+    private final com.suntur.service.seguridad.SeguridadService seguridad;
 
-    public SeguridadController(SunturFacade facade) {
+    public SeguridadController(SunturFacade facade, com.suntur.service.seguridad.SeguridadService seguridad) {
         this.facade = facade;
+        this.seguridad = seguridad;
     }
 
     // ------------------------------------------------------------ Usuarios
@@ -102,6 +104,13 @@ public class SeguridadController {
     @GetMapping("/roles")
     public String roles(Model model) {
         model.addAttribute("roles", facade.listarRoles());
+        model.addAttribute("usuariosPorRol", seguridad.usuariosPorRol());
+        Map<String, Map<String, String>> permisosPorRol = new LinkedHashMap<>();
+        for (Rol r : facade.listarRoles()) {
+            permisosPorRol.put(r.getCodigo(), facade.permisosDe(r.getCodigo()));
+        }
+        model.addAttribute("permisosPorRol", permisosPorRol);
+        model.addAttribute("modulos", Modulo.values());
         return "seguridad/roles";
     }
 
@@ -120,6 +129,36 @@ public class SeguridadController {
         }
         cargarFormRol(model, r, false);
         return "seguridad/rol-form";
+    }
+
+    /** Abre el formulario de un rol nuevo con los permisos de otro como punto de partida. */
+    @GetMapping("/roles/{codigo}/duplicar")
+    public String duplicarRol(@PathVariable String codigo, Model model, RedirectAttributes ra) {
+        Rol origen = facade.buscarRol(codigo);
+        if (origen == null) {
+            ra.addFlashAttribute("error", "El rol no existe.");
+            return "redirect:/seguridad/roles";
+        }
+        Rol copia = new Rol();
+        String nuevoCodigo = origen.getCodigo() + "_COPIA";
+        copia.setCodigo(nuevoCodigo.length() > 30 ? nuevoCodigo.substring(0, 30) : nuevoCodigo);
+        copia.setNombre(origen.getNombre() + " (copia)");
+        copia.setDescripcion(origen.getDescripcion());
+        copia.setTotalSecciones("ADMIN".equals(origen.getCodigo()) ? false : origen.isTotalSecciones());
+        copia.setPermisos(new LinkedHashMap<>(facade.permisosDe(origen.getCodigo())));
+        cargarFormRol(model, copia, true);
+        return "seguridad/rol-form";
+    }
+
+    @PostMapping("/roles/{codigo}/eliminar")
+    public String eliminarRol(@PathVariable String codigo, RedirectAttributes ra) {
+        try {
+            seguridad.eliminarRol(codigo);
+            ra.addFlashAttribute("ok", "Rol eliminado.");
+        } catch (NegocioException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/seguridad/roles";
     }
 
     /** Los niveles llegan como nivel_{MODULO} = NONE | LECTURA | EDICION. */

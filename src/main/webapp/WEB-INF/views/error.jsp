@@ -9,6 +9,7 @@
 <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
 </head>
 <body>
+<div class="tema-flotante"><button class="btn-tema" type="button" data-tema-toggle aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><span class="material-symbols-outlined i-luna" aria-hidden="true">dark_mode</span><span class="material-symbols-outlined i-sol" aria-hidden="true">light_mode</span></button></div>
 <div class="login-pagina">
     <div class="login-caja">
         <section class="login-lado">

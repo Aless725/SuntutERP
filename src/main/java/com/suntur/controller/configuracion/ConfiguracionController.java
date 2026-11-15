@@ -23,6 +23,7 @@ import com.suntur.model.academico.Periodo;
 import com.suntur.service.academico.PeriodoService;
 import com.suntur.service.configuracion.ApiKeyService;
 import com.suntur.service.configuracion.ConfiguracionService;
+import com.suntur.service.configuracion.InstitucionService;
 
 /** Configuración del sistema: parámetros generales, bimestres del año y claves de la API de integración. */
 @Controller
@@ -33,9 +34,15 @@ public class ConfiguracionController {
     private final ConfiguracionService configuracion;
     private final PeriodoService periodos;
     private final ApiKeyService apiKeys;
+    private final InstitucionService institucion;
+    private final com.suntur.service.tramite.TramiteService tramites;
+    private static final String GRUPO_IE = "Institución";
 
     public ConfiguracionController(SunturFacade facade, ConfiguracionService configuracion,
-                                   PeriodoService periodos, ApiKeyService apiKeys) {
+                                   PeriodoService periodos, ApiKeyService apiKeys, InstitucionService institucion,
+                                   com.suntur.service.tramite.TramiteService tramites) {
+        this.tramites = tramites;
+        this.institucion = institucion;
         this.facade = facade;
         this.configuracion = configuracion;
         this.periodos = periodos;
@@ -44,9 +51,59 @@ public class ConfiguracionController {
 
     // ------------------------------------------------------------------ General
     @GetMapping
-    public String general(Model model) {
-        model.addAttribute("parametros", configuracion.listar());
+    public String inicio() {
+        return "redirect:/configuracion/institucion";
+    }
+
+    // ---- Institución: datos generales y logo
+    @GetMapping("/institucion")
+    public String institucion(Model model) {
+        model.addAttribute("parametros", configuracion.listar().stream().filter(p -> GRUPO_IE.equals(p.getGrupo())).toList());
+        return "configuracion/institucion";
+    }
+
+    @PostMapping("/institucion/guardar")
+    public String guardarInstitucion(@RequestParam Map<String, String> params, RedirectAttributes ra) {
+        try {
+            configuracion.guardar(params);
+            ra.addFlashAttribute("ok", "Datos de la institución guardados.");
+        } catch (NegocioException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/configuracion/institucion";
+    }
+
+    @PostMapping("/institucion/logo")
+    public String subirLogo(@RequestParam("logo") org.springframework.web.multipart.MultipartFile logo, RedirectAttributes ra) {
+        try {
+            institucion.guardarLogo(logo.getBytes());
+            ra.addFlashAttribute("ok", "Logo actualizado.");
+        } catch (NegocioException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        } catch (java.io.IOException e) {
+            ra.addFlashAttribute("error", "No se pudo leer la imagen.");
+        }
+        return "redirect:/configuracion/institucion";
+    }
+
+    @PostMapping("/institucion/logo/quitar")
+    public String quitarLogo(RedirectAttributes ra) {
+        institucion.quitarLogo();
+        ra.addFlashAttribute("ok", "Logo eliminado.");
+        return "redirect:/configuracion/institucion";
+    }
+
+    // ---- Parámetros generales (evaluación, horarios, asistencia, programación)
+    @GetMapping("/parametros")
+    public String parametros(Model model) {
+        model.addAttribute("parametros", configuracion.listar().stream().filter(p -> !GRUPO_IE.equals(p.getGrupo())).toList());
         return "configuracion/general";
+    }
+
+    // ---- Centro de datos: importar y exportar
+    @GetMapping("/datos")
+    public String datos() {
+        return "configuracion/datos";
     }
 
     @PostMapping("/guardar")
@@ -57,14 +114,34 @@ public class ConfiguracionController {
         } catch (NegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/configuracion";
+        return "redirect:/configuracion/parametros";
     }
 
     @PostMapping("/restablecer")
     public String restablecer(RedirectAttributes ra) {
-        configuracion.restablecerTodo();
+        configuracion.restablecerParametros();
         ra.addFlashAttribute("ok", "Se restablecieron los valores por defecto.");
-        return "redirect:/configuracion";
+        return "redirect:/configuracion/parametros";
+    }
+
+    // ---- Catálogo de trámites (costos y plazos)
+    @GetMapping("/tramites")
+    public String tramites(Model model) {
+        model.addAttribute("tipos", tramites.tipos(false));
+        return "configuracion/tramites";
+    }
+
+    @PostMapping("/tramites/guardar")
+    public String guardarTramite(@RequestParam String codigo, @RequestParam(required = false) String descripcion,
+                                 @RequestParam String costo, @RequestParam int dias,
+                                 @RequestParam(defaultValue = "false") boolean activo, RedirectAttributes ra) {
+        try {
+            tramites.configurarTipo(codigo, descripcion, costo, dias, activo);
+            ra.addFlashAttribute("ok", "Trámite actualizado.");
+        } catch (NegocioException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/configuracion/tramites";
     }
 
     // ------------------------------------------------------------------ Periodos (bimestres)

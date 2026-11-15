@@ -69,6 +69,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     private final GradoDAO gradoDAO;
     private final AñoLectivoDAO añoLectivoDAO;
     private final AsignacionDAO asignacionDAO;
+    private final com.suntur.service.tramite.TramiteService tramiteService;
     private final SunturFacade facade;
     private final boolean sembrarDemo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -78,6 +79,7 @@ public class DatabaseInitializer implements ApplicationRunner {
                                NotaDAO notaDAO, AsistenciaDAO asistenciaDAO, PagoDAO pagoDAO, RolDAO rolDAO,
                                DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AñoLectivoDAO añoLectivoDAO,
                                SunturFacade facade, AsignacionDAO asignacionDAO,
+                               com.suntur.service.tramite.TramiteService tramiteService,
                                @Value("${suntur.seed-demo:false}") boolean sembrarDemo) {
         this.cn = cn;
         this.usuarioDAO = usuarioDAO;
@@ -90,6 +92,7 @@ public class DatabaseInitializer implements ApplicationRunner {
         this.asistenciaDAO = asistenciaDAO;
         this.pagoDAO = pagoDAO;
         this.facade = facade;
+        this.tramiteService = tramiteService;
         this.asignacionDAO = asignacionDAO;
         this.rolDAO = rolDAO;
         this.docenteSeccionDAO = docenteSeccionDAO;
@@ -102,6 +105,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         crearTablas();
         sembrarBase();
+        tramiteService.sembrarCatalogo();
         if (sembrarDemo && estudianteDAO.listar().isEmpty()) {
             sembrarDemo();
         }
@@ -127,6 +131,7 @@ public class DatabaseInitializer implements ApplicationRunner {
             }
         }
         migrarMatricula();
+        migrarAsistencia();
     }
 
     /**
@@ -152,6 +157,20 @@ public class DatabaseInitializer implements ApplicationRunner {
             }
             intentar(st, "ALTER TABLE matricula ADD CONSTRAINT ck_matricula_estado_v2 "
                     + "CHECK (estado IN ('ACTIVA', 'EN_REVISION', 'OBSERVADA', 'ANULADA'))");
+        }
+    }
+
+    /** Agrega la falta justificada (J) y la observación a bases creadas antes de la mejora de asistencia. */
+    private void migrarAsistencia() throws Exception {
+        try (Connection con = cn.getConnection(); Statement st = con.createStatement()) {
+            intentar(st, "ALTER TABLE asistencia ADD COLUMN observacion VARCHAR(120)");
+            intentar(st, "ALTER TABLE perfil_docente ADD COLUMN condicion VARCHAR(12)");
+            intentar(st, "ALTER TABLE perfil_docente ADD COLUMN titulo VARCHAR(100)");
+            if (!intentar(st, "ALTER TABLE asistencia DROP CHECK ck_asistencia_estado")) {
+                intentar(st, "ALTER TABLE asistencia DROP CONSTRAINT ck_asistencia_estado");
+            }
+            intentar(st, "ALTER TABLE asistencia ADD CONSTRAINT ck_asistencia_estado_v2 "
+                    + "CHECK (estado IN ('P', 'T', 'F', 'J'))");
         }
     }
 

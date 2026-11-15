@@ -4,6 +4,11 @@
 <c:set var="nav" value="asistencias"/>
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 
+<nav class="subnav" aria-label="Asistencias">
+    <a class="activo" href="${ctx}/asistencias">Registro diario</a>
+    <a href="${ctx}/asistencias/reporte">Reporte</a>
+</nav>
+
 <div class="card mb-4">
     <div class="card-body">
         <form class="row g-3 align-items-end" method="get" action="${ctx}/asistencias">
@@ -36,7 +41,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th style="width:60px">N°</th><th>Estudiante</th><th>P = Presente &nbsp; T = Tardanza &nbsp; F = Falta</th></tr></thead>
+                    <thead><tr><th style="width:60px">N°</th><th>Estudiante</th><th>P presente · T tardanza · F falta · J justificada</th></tr></thead>
                     <tbody>
                     <c:forEach var="f" items="${filas}" varStatus="st">
                         <tr>
@@ -44,10 +49,12 @@
                             <td><c:out value="${f.estudiante}"/></td>
                             <td>
                                 <div class="asis-opciones" role="radiogroup" aria-label="Asistencia de <c:out value='${f.estudiante}'/>">
-                                    <input type="radio" id="a${f.matriculaId}P" name="asis_${f.matriculaId}" value="P" ${f.estado == 'P' ? 'checked' : ''}><label for="a${f.matriculaId}P">P</label>
-                                    <input type="radio" id="a${f.matriculaId}T" name="asis_${f.matriculaId}" value="T" ${f.estado == 'T' ? 'checked' : ''}><label for="a${f.matriculaId}T">T</label>
-                                    <input type="radio" id="a${f.matriculaId}F" name="asis_${f.matriculaId}" value="F" ${f.estado == 'F' ? 'checked' : ''}><label for="a${f.matriculaId}F">F</label>
+                                    <input type="radio" id="a${f.matriculaId}P" name="asis_${f.matriculaId}" value="P" ${f.estado == 'P' ? 'checked' : ''}><label for="a${f.matriculaId}P" title="Presente">P</label>
+                                    <input type="radio" id="a${f.matriculaId}T" name="asis_${f.matriculaId}" value="T" ${f.estado == 'T' ? 'checked' : ''}><label for="a${f.matriculaId}T" title="Tardanza">T</label>
+                                    <input type="radio" id="a${f.matriculaId}F" name="asis_${f.matriculaId}" value="F" ${f.estado == 'F' ? 'checked' : ''}><label for="a${f.matriculaId}F" title="Falta">F</label>
+                                    <input type="radio" id="a${f.matriculaId}J" name="asis_${f.matriculaId}" value="J" ${f.estado == 'J' ? 'checked' : ''}><label for="a${f.matriculaId}J" title="Falta justificada">J</label>
                                 </div>
+                                <input class="form-control form-control-sm asis-obs" type="text" name="obs_${f.matriculaId}" maxlength="120" value="<c:out value='${f.observacion}'/>" placeholder="Motivo (obligatorio si es justificada)" aria-label="Motivo de <c:out value='${f.estudiante}'/>">
                             </td>
                         </tr>
                     </c:forEach>

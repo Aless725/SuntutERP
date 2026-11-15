@@ -1,0 +1,5 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<div class="firmas">
+    <div class="firma">Secretaría<br><c:out value="${ie.nombre}"/></div>
+    <div class="firma"><c:choose><c:when test="${not empty ie.director}"><c:out value="${ie.director}"/><br>Director(a)</c:when><c:otherwise>Dirección<br><c:out value="${ie.nombre}"/></c:otherwise></c:choose></div>
+</div>

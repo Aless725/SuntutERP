@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<c:set var="verAcademico" value="${permisos['TABLERO'] != null || permisos['ESTUDIANTES'] != null || permisos['MATRICULAS'] != null || permisos['NOTAS'] != null || permisos['ASISTENCIAS'] != null}"/>
+<c:set var="verAcademico" value="${permisos['TABLERO'] != null || permisos['ESTUDIANTES'] != null || permisos['MATRICULAS'] != null || permisos['NOTAS'] != null || permisos['ASISTENCIAS'] != null || permisos['TRAMITES'] != null}"/>
 <c:set var="verFinanzas" value="${permisos['PAGOS'] != null || permisos['REPORTES'] != null}"/>
 <!DOCTYPE html>
 <html lang="es-PE">
@@ -10,11 +10,12 @@
 <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 <div class="app">
 <script>try{if(localStorage.getItem("suntur_menu")==="1"&&window.innerWidth>=992){document.currentScript.parentNode.classList.add("menu-colapsado");}}catch(e){}</script>
     <aside class="sidebar" id="menuLateral">
         <div class="marca">
-            <span class="logo"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+            <span class="logo ${ie.tieneLogo ? 'logo-img' : ''}"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="32" height="32"></c:when><c:otherwise><span class="material-symbols-outlined" aria-hidden="true">school</span></c:otherwise></c:choose></span>
             <div>
                 <strong>SUNTUR ERP</strong>
                 <span class="sub"><c:out value="${ieNombre}"/></span>
@@ -27,6 +28,7 @@
                 <c:if test="${permisos['TABLERO'] != null}"><a href="${ctx}/dashboard" class="${nav == 'dashboard' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Tablero</a></c:if>
                 <c:if test="${permisos['ESTUDIANTES'] != null}"><a href="${ctx}/estudiantes" class="${nav == 'estudiantes' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">group</span>Estudiantes</a></c:if>
                 <c:if test="${permisos['MATRICULAS'] != null}"><a href="${ctx}/matriculas" class="${nav == 'matriculas' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>Matrículas</a></c:if>
+                <c:if test="${permisos['TRAMITES'] != null}"><a href="${ctx}/tramites" class="${nav == 'tramites' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">contract</span>Trámites</a></c:if>
                 <c:if test="${permisos['NOTAS'] != null}"><a href="${ctx}/notas" class="${nav == 'notas' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">grading</span>Calificaciones</a></c:if>
                 <c:if test="${permisos['ASISTENCIAS'] != null}"><a href="${ctx}/asistencias" class="${nav == 'asistencias' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">event_available</span>Asistencias</a></c:if>
             </c:if>
@@ -60,7 +62,9 @@
             <button class="btn-menu" id="btnMenu" type="button" aria-label="Abrir menú"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
             <h1><c:out value="${titulo}"/></h1>
             <span class="anio"><span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>Año académico <c:out value="${anioActual}"/></span>
+            <button class="btn-tema" type="button" data-tema-toggle aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><span class="material-symbols-outlined i-luna" aria-hidden="true">dark_mode</span><span class="material-symbols-outlined i-sol" aria-hidden="true">light_mode</span></button>
         </header>
-        <main class="contenido">
+        <main class="contenido" id="contenido" tabindex="-1">
             <c:if test="${not empty ok}"><div class="aviso aviso-ok" role="status"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span><c:out value="${ok}"/></span></div></c:if>
             <c:if test="${not empty error}"><div class="aviso aviso-error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span><span><c:out value="${error}"/></span></div></c:if>
+            <c:if test="${not empty avisos}"><div class="aviso aviso-aviso" role="status"><span class="material-symbols-outlined" aria-hidden="true">info</span><ul class="mb-0 ps-3"><c:forEach var="a" items="${avisos}"><li><c:out value="${a}"/></li></c:forEach></ul></div></c:if>

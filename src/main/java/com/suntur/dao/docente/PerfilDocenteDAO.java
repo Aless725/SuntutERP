@@ -16,7 +16,7 @@ public class PerfilDocenteDAO extends BaseDAO {
 
     private static final String SELECT_DOCENTE =
             "SELECT u.id, u.nombres, u.apellidos, u.correo, u.rol, u.activo, "
-          + "p.dni, p.telefono, p.especialidad, p.fecha_ingreso, p.direccion, "
+          + "p.dni, p.telefono, p.especialidad, p.fecha_ingreso, p.direccion, p.condicion, p.titulo, "
           + "(SELECT COUNT(*) FROM docente_seccion d WHERE d.usuario_id = u.id) AS n_secciones "
           + "FROM usuario u LEFT JOIN perfil_docente p ON p.usuario_id = u.id ";
 
@@ -37,6 +37,8 @@ public class PerfilDocenteDAO extends BaseDAO {
         d.setEspecialidad(rs.getString("especialidad"));
         d.setFechaIngreso(fecha(rs, "fecha_ingreso"));
         d.setDireccion(rs.getString("direccion"));
+        d.setCondicion(rs.getString("condicion"));
+        d.setTitulo(rs.getString("titulo"));
         d.setNumSecciones(rs.getInt("n_secciones"));
         return d;
     }
@@ -55,12 +57,13 @@ public class PerfilDocenteDAO extends BaseDAO {
 
     /** Inserta o actualiza el perfil (clave: usuario). */
     public void guardar(int usuarioId, String dni, String telefono, String especialidad,
-                        LocalDate fechaIngreso, String direccion) {
+                        LocalDate fechaIngreso, String direccion, String condicion, String titulo) {
         int filas = ejecutar("UPDATE perfil_docente SET dni=?, telefono=?, especialidad=?, fecha_ingreso=?, "
-                + "direccion=? WHERE usuario_id=?", dni, telefono, especialidad, fechaIngreso, direccion, usuarioId);
+                + "direccion=?, condicion=?, titulo=? WHERE usuario_id=?", dni, telefono, especialidad, fechaIngreso, direccion,
+                condicion, titulo, usuarioId);
         if (filas == 0) {
-            ejecutar("INSERT INTO perfil_docente(usuario_id, dni, telefono, especialidad, fecha_ingreso, direccion) "
-                    + "VALUES (?,?,?,?,?,?)", usuarioId, dni, telefono, especialidad, fechaIngreso, direccion);
+            ejecutar("INSERT INTO perfil_docente(usuario_id, dni, telefono, especialidad, fecha_ingreso, direccion, condicion, titulo) "
+                    + "VALUES (?,?,?,?,?,?,?,?)", usuarioId, dni, telefono, especialidad, fechaIngreso, direccion, condicion, titulo);
         }
     }
 }

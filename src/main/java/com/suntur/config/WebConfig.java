@@ -45,7 +45,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new AuthInterceptor(facade))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/login", "/registro", "/css/**", "/js/**", "/img/**", "/error", "/favicon.ico", "/api/**");
+                .excludePathPatterns("/login", "/registro", "/css/**", "/js/**", "/img/**", "/institucion/logo", "/error", "/favicon.ico", "/api/**");
         // La API de integración no usa sesión: se protege con claves (X-API-Key)
         registry.addInterceptor(new ApiKeyInterceptor(apiKeys)).addPathPatterns("/api/**");
     }

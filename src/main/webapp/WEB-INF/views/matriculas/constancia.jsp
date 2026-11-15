@@ -11,23 +11,13 @@
 
 <article class="constancia" aria-label="Constancia de matrícula">
     <div class="sello-ok">Matrícula vigente</div>
-    <header class="cabecera">
-        <div class="escudo" id="escudoIE">
-            <img src="${ctx}/img/logo-ie.png" alt="Logo de la I.E." width="64" height="64" style="object-fit:contain" onerror="this.remove()">
-            <span class="material-symbols-outlined" aria-hidden="true">school</span>
-        </div>
-        <div>
-            <div class="ie">I.E. San José Marello N° 1220</div>
-            <div class="ie-sub">Institución Educativa · Educación Básica Regular</div>
-            <div class="ie-sub">Año lectivo <c:out value="${m.año}"/></div>
-        </div>
-    </header>
+    <%@ include file="/WEB-INF/views/fragments/doc-cabecera.jspf" %>
 
     <h2>Constancia de matrícula</h2>
     <div class="n-doc">N° <fmt:formatNumber value="${m.id}" minIntegerDigits="6" groupingUsed="false"/>-<c:out value="${m.año}"/></div>
 
     <p class="cuerpo">
-        La Dirección de la Institución Educativa <strong>San José Marello N° 1220</strong> deja
+        La Dirección de la <strong><c:out value="${ie.nombre}"/></strong> deja
         <strong>CONSTANCIA</strong> de que el/la estudiante <strong><c:out value="${m.estudiante}"/></strong>,
         identificado(a) con DNI N° <strong><c:out value="${m.dni}"/></strong>, se encuentra
         <strong>matriculado(a)</strong> en el <strong><c:out value="${m.grado}"/>° grado</strong> de
@@ -47,12 +37,9 @@
     </table>
 
     <p class="cuerpo mt-4">Se expide la presente a solicitud del interesado, para los fines que estime conveniente.</p>
-    <div class="pie">Lima, <c:out value="${fechaEmision}"/></div>
+    <div class="pie"><c:out value="${empty ie.ciudad ? 'Lima' : ie.ciudad}"/>, <c:out value="${fechaEmision}"/></div>
 
-    <div class="firmas">
-        <div class="firma">Secretaría<br>I.E. San José Marello N° 1220</div>
-        <div class="firma">Dirección<br>I.E. San José Marello N° 1220</div>
-    </div>
+    <%@ include file="/WEB-INF/views/fragments/doc-firmas.jspf" %>
 </article>
 
 <%@ include file="/WEB-INF/views/fragments/footer.jspf" %>

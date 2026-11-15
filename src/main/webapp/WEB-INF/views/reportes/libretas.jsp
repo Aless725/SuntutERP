@@ -16,6 +16,7 @@
             </div>
             <div class="col-md-6 d-flex gap-2">
                 <button class="btn btn-outline-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Cargar</button>
+                <c:if test="${not empty libretas}"><a class="btn btn-outline-secondary" href="${ctx}/reportes/excel/notas?seccionId=${seccionId}"><span class="material-symbols-outlined" aria-hidden="true">download</span>Notas (Excel)</a></c:if>
                 <c:if test="${not empty libretas}"><button type="button" class="btn btn-primary" data-imprimir><span class="material-symbols-outlined" aria-hidden="true">print</span>Imprimir <c:out value="${fn:length(libretas)}"/> libretas</button></c:if>
                 <a class="btn btn-outline-secondary" href="${ctx}/reportes">Volver</a>
             </div>
@@ -27,7 +28,7 @@
 <c:forEach var="b" items="${libretas}">
     <article class="libreta">
         <header class="libreta-cab">
-            <div class="escudo-mini"><span class="material-symbols-outlined" aria-hidden="true">school</span></div>
+            <div class="escudo-mini"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="48" height="48" style="object-fit:contain"></c:when><c:otherwise><span class="material-symbols-outlined" aria-hidden="true">school</span></c:otherwise></c:choose></div>
             <div>
                 <div class="ie"><c:out value="${ieNombre}"/></div>
                 <div class="ie-sub">Libreta de notas · Año lectivo <c:out value="${b.matricula.año}"/></div>

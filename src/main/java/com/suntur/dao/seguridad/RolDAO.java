@@ -64,6 +64,21 @@ public class RolDAO extends BaseDAO {
         }
     }
 
+    /** Cantidad de usuarios por rol (solo roles con al menos un usuario). */
+    public Map<String, Integer> usuariosPorRol() {
+        Map<String, Integer> mapa = new LinkedHashMap<>();
+        consultar("SELECT rol, COUNT(*) AS n FROM usuario GROUP BY rol", rs -> {
+            mapa.put(rs.getString("rol"), rs.getInt("n"));
+            return null;
+        });
+        return mapa;
+    }
+
+    public void eliminar(String codigo) {
+        ejecutar("DELETE FROM rol_permiso WHERE rol_codigo = ?", codigo);
+        ejecutar("DELETE FROM rol WHERE codigo = ? AND sistema = FALSE", codigo);
+    }
+
     public int contar() {
         return contar("SELECT COUNT(*) FROM rol");
     }

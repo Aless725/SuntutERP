@@ -63,9 +63,9 @@
     var contAsis = document.getElementById('contadorAsis');
     if (contAsis) {
         var actualizarAsis = function () {
-            var n = { P: 0, T: 0, F: 0 };
+            var n = { P: 0, T: 0, F: 0, J: 0 };
             document.querySelectorAll('input[type=radio][name^=asis_]:checked').forEach(function (r) { if (n[r.value] !== undefined) { n[r.value]++; } });
-            contAsis.textContent = 'Presentes: ' + n.P + ' · Tardanzas: ' + n.T + ' · Faltas: ' + n.F;
+            contAsis.textContent = 'Presentes: ' + n.P + ' · Tardanzas: ' + n.T + ' · Faltas: ' + n.F + ' · Justificadas: ' + n.J;
         };
         document.querySelectorAll('input[type=radio][name^=asis_]').forEach(function (r) { r.addEventListener('change', actualizarAsis); });
         if (todos) { todos.addEventListener('click', actualizarAsis); }
@@ -351,4 +351,99 @@
     });
     // Al volver con "Atrás" el navegador puede restaurar la página con el skeleton: se recarga.
     window.addEventListener('pageshow', function (e) { if (e.persisted) { window.location.reload(); } });
+
+    // ---------------------------------------------------------------------------------------------
+    // Experiencia de uso (heurísticas de usabilidad): estado visible, control del usuario,
+    // prevención de errores y atajos. Todo respeta prefers-reduced-motion.
+    // ---------------------------------------------------------------------------------------------
+    var sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1) Estado del sistema: al enviar un formulario el botón muestra un spinner y se evita el doble envío.
+    document.querySelectorAll('form').forEach(function (f) {
+        f.addEventListener('submit', function (e) {
+            if (e.defaultPrevented || f.getAttribute('target') === '_blank') { return; }
+            if (f.getAttribute('data-enviando') === '1') { e.preventDefault(); return; }
+            f.setAttribute('data-enviando', '1');
+            var b = e.submitter || f.querySelector('button[type=submit], button:not([type])');
+            if (b && b.classList && b.classList.contains('btn')) { b.classList.add('cargando'); }
+            // Descargas (CSV) no recargan la página: se libera el botón pasado un momento
+            window.setTimeout(function () {
+                f.removeAttribute('data-enviando');
+                if (b && b.classList) { b.classList.remove('cargando'); }
+            }, 8000);
+        });
+    });
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('.btn.cargando').forEach(function (b) { b.classList.remove('cargando'); });
+        document.querySelectorAll('form[data-enviando]').forEach(function (f) { f.removeAttribute('data-enviando'); });
+    });
+
+    // 2) Control del usuario: los avisos se pueden cerrar; los de éxito se retiran solos (los errores no).
+    document.querySelectorAll('.contenido .aviso').forEach(function (a) {
+        var cerrar = document.createElement('button');
+        cerrar.type = 'button';
+        cerrar.className = 'cerrar-aviso';
+        cerrar.setAttribute('aria-label', 'Cerrar aviso');
+        cerrar.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+        var quitar = function () {
+            if (sinMovimiento) { a.remove(); return; }
+            a.classList.add('saliendo');
+            window.setTimeout(function () { a.remove(); }, 320);
+        };
+        cerrar.addEventListener('click', quitar);
+        a.appendChild(cerrar);
+        if (a.classList.contains('aviso-ok')) { window.setTimeout(quitar, 7000); }
+    });
+
+    // 3) Eficiencia: "/" enfoca el buscador de la página; "[" contrae/expande el menú lateral.
+    document.addEventListener('keydown', function (e) {
+        var t = e.target, tag = t && t.tagName;
+        if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) { return; }
+        if (e.key === '/') {
+            var q = document.querySelector('input[type=search], input[name=q]');
+            if (q) { e.preventDefault(); q.focus(); q.select(); }
+        } else if (e.key === '[' && colapsar) {
+            colapsar.click();
+        }
+    });
+    var buscador = document.querySelector('input[type=search], input[name=q]');
+    if (buscador && !buscador.getAttribute('placeholder')) { buscador.setAttribute('placeholder', 'Buscar…  (atajo: /)'); }
+
+    // 4) Microinteracción: los indicadores numéricos suben desde 0 al cargar el tablero.
+    if (!sinMovimiento) {
+        document.querySelectorAll('.stat .valor').forEach(function (el) {
+            var txt = el.textContent.trim();
+            if (!/^\d{1,6}$/.test(txt)) { return; }
+            var meta = parseInt(txt, 10);
+            if (meta < 2) { return; }
+            var t0 = null;
+            el.textContent = '0';
+            var paso = function (ts) {
+                if (t0 === null) { t0 = ts; }
+                var p = Math.min((ts - t0) / 650, 1);
+                el.textContent = String(Math.round(meta * (1 - Math.pow(1 - p, 3))));
+                if (p < 1) { window.requestAnimationFrame(paso); } else { el.textContent = txt; }
+            };
+            window.requestAnimationFrame(paso);
+        });
+    }
+
+    // Vista previa de una imagen antes de subirla: <input type="file" data-vista-previa="#idDeLaImagen">
+    document.querySelectorAll('input[type=file][data-vista-previa]').forEach(function (inp) {
+        inp.addEventListener('change', function () {
+            var img = document.querySelector(inp.getAttribute('data-vista-previa'));
+            var f = inp.files && inp.files[0];
+            if (!img || !f) { return; }
+            if (f.size > 1024 * 1024) {
+                window.alert('La imagen supera 1 MB. Elige una más liviana.');
+                inp.value = '';
+                return;
+            }
+            img.src = URL.createObjectURL(f);
+            img.hidden = false;
+            var vacio = document.getElementById('sinLogo');
+            if (vacio) { vacio.hidden = true; }
+        });
+    });
 })();

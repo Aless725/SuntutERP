@@ -25,7 +25,7 @@
                 <c:choose>
                     <c:when test="${p.tipo == 'numero'}"><input class="form-control" type="number" id="${p.campo}" name="${p.campo}" min="${p.min}" max="${p.max}" value="<c:out value='${p.valor}'/>" required></c:when>
                     <c:when test="${p.tipo == 'hora'}"><input class="form-control" type="time" id="${p.campo}" name="${p.campo}" value="<c:out value='${p.valor}'/>" required></c:when>
-                    <c:otherwise><input class="form-control" type="text" id="${p.campo}" name="${p.campo}" maxlength="${p.max}" value="<c:out value='${p.valor}'/>" required></c:otherwise>
+                    <c:otherwise><input class="form-control" type="text" id="${p.campo}" name="${p.campo}" maxlength="${p.max}" value="<c:out value='${p.valor}'/>" ${p.min > 0 ? 'required' : ''}></c:otherwise>
                 </c:choose>
                 <c:if test="${p.modificado}"><span class="form-text">Por defecto: <c:out value="${p.porDefecto}"/></span></c:if>
             </div>

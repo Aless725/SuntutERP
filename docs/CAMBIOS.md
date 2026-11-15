@@ -1,4 +1,4 @@
-# Lista de cambios y mejoras
+﻿# Lista de cambios y mejoras
 
 Resumen de lo incorporado desde la versión anterior de este repositorio, previo a la reestructuración de paquetes.
 
@@ -62,6 +62,25 @@ Años lectivos, catálogo de grados, secciones con aforo, cursos y asignación d
 - **API de integración v1** (solo lectura, JSON, protegida con `X-API-Key`): estudiantes, matrículas, boletas, secciones, cursos, periodos y docentes.
 - Base de datos: 7 tablas nuevas (`configuracion`, `periodo`, `unidad_aprendizaje`, `sesion_clase`, `tarea`, `tarea_nota`, `api_key`) que la aplicación crea sola al iniciar.
 
+## 9. Interfaz: identidad Guinda & Oro, modo oscuro y microinteracciones
+
+- **Colores institucionales:** guinda `#800020` (marca, navegación, acciones principales) y oro `#FFD700` (acento: indicador del menú, filo del título, avisos pendientes). Estilo minimalista tipo Notion/Coda: blanco y neutros como base, guinda como color secundario (ítem activo, botones, enlaces) y oro como detalle terciario (indicador del menú, insignias de pendiente). El oro no se usa como texto sobre fondo claro por contraste.
+- **Jerarquía visual:** 3 niveles (página, tarjetas, zonas internas), barra lateral clara, un KPI principal con tinte guinda suave, tipografías y pesos escalonados.
+- **Modo claro/oscuro:** botón en la barra superior (y en el login); recuerda la elección y, si no hay, sigue la preferencia del sistema. Los documentos (constancia, libretas) siempre se imprimen en claro. Todo se controla con tokens en `suntur.css` (`:root` y `:root[data-theme="dark"]`).
+- **Microinteracciones:** aparición suave de contenido, elevación de tarjetas, barras que crecen, contadores animados, spinner en botones al enviar, avisos que se cierran solos; respetan `prefers-reduced-motion`.
+- **Heurísticas de usabilidad:** estado visible (spinner, menú activo), control (avisos cerrables, Esc cierra el menú), prevención de errores (doble envío bloqueado, validación visual de campos, confirmaciones), eficiencia (atajos `/` buscar y `[` contraer menú), accesibilidad (enlace "Saltar al contenido", foco visible, contrastes revisados).
+
+## 10. Excel, trámites, asistencia, docentes, roles y configuración
+
+- **Excel (.xlsx):** importación masiva de estudiantes con plantilla (instrucciones, secciones válidas), vista previa con errores y matrícula opcional; exportación de estudiantes, matrículas, pagos, notas por sección, docentes, trámites, asistencia y un **reporte institucional** de varias hojas. Usa Apache POI; los textos siempre se escriben como texto (sin fórmulas).
+- **Trámites (módulo nuevo):** catálogo configurable (costo y plazo), solicitud por DNI, flujo Solicitado → En proceso → Listo → Entregado (o Rechazado) con historial, control de pago y documentos imprimibles. Valida lo que se certifica (matrícula existente, calificativo de conducta, puesto en el tercio superior calculado con las notas del grado). El traslado puede anular la matrícula vigente al entregar.
+- **Asistencia:** nuevo estado **J (falta justificada)** con motivo; reporte por rango de fechas con matriz por día, porcentaje, alumnos en riesgo (umbrales configurables) y exportación a Excel.
+- **Docentes:** ficha con cursos, carga horaria y horario semanal; condición laboral y título profesional; carga en el directorio.
+- **Roles:** vista con accesos y cantidad de usuarios, plantillas de permisos (secretaría, dirección, auxiliar, tesorería, solo consulta), botones "aplicar a todos", duplicar y eliminar roles, módulos sensibles marcados.
+- **Configuración reorganizada:** Institución (datos + **logo**, usado en menú, login, constancias, libretas y trámites), Parámetros, Bimestres, Trámites, Datos y API.
+- **Base de datos:** tablas nuevas `tramite_tipo`, `tramite`, `tramite_historial`, `institucion_archivo`; columnas nuevas en `asistencia` (observación, estado J) y `perfil_docente` (condición, título). Todo se crea y migra solo al iniciar la aplicación.
+
 ## Próximos pasos
 
 Gráficos de tendencia (matrículas y asistencia por mes), exportación del tablero y recordatorios de tareas para los alumnos.
+

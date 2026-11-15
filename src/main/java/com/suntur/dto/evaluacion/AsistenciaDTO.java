@@ -13,4 +13,7 @@ public class AsistenciaDTO {
     public void setEstudiante(String estudiante) { this.estudiante = estudiante; }
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
+    private String observacion;
+    public String getObservacion() { return observacion; }
+    public void setObservacion(String observacion) { this.observacion = observacion; }
 }

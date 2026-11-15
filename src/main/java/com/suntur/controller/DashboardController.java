@@ -28,9 +28,11 @@ public class DashboardController {
             DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"));
 
     private final SunturFacade facade;
+    private final com.suntur.service.tramite.TramiteService tramites;
 
-    public DashboardController(SunturFacade facade) {
+    public DashboardController(SunturFacade facade, com.suntur.service.tramite.TramiteService tramites) {
         this.facade = facade;
+        this.tramites = tramites;
     }
 
     @GetMapping("/dashboard")
@@ -50,6 +52,8 @@ public class DashboardController {
         List<SeccionAforoDTO> ocupacion = aforo.stream().filter(s -> s.getMatriculados() > 0 || s.isLlena()).toList();
 
         model.addAttribute("alcanceTotal", permitidas == null);
+        model.addAttribute("tramitesPendientes", tramites.contarPendientes());
+        model.addAttribute("tramitesVencidos", tramites.contarVencidos());
         model.addAttribute("resumen", facade.resumen(año));
         model.addAttribute("promedios", promedios);
         model.addAttribute("aforo", ocupacion);

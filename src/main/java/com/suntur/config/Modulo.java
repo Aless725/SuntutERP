@@ -8,6 +8,7 @@ public enum Modulo {
     TABLERO("Tablero", "/dashboard"),
     ESTUDIANTES("Estudiantes", "/estudiantes"),
     MATRICULAS("Matrículas", "/matriculas"),
+    TRAMITES("Trámites", "/tramites"),
     NOTAS("Calificaciones", "/notas"),
     ASISTENCIAS("Asistencias", "/asistencias"),
     PAGOS("Pagos y actividades", "/pagos"),
@@ -28,6 +29,29 @@ public enum Modulo {
     public String getCodigo() { return name(); }
     public String getEtiqueta() { return etiqueta; }
     public String getRuta() { return ruta; }
+
+    /** Qué permite hacer el módulo (se muestra al configurar roles). */
+    public String getDescripcion() {
+        return switch (this) {
+            case TABLERO -> "Resumen general y pendientes del día.";
+            case ESTUDIANTES -> "Directorio y ficha de estudiantes; importación desde Excel.";
+            case MATRICULAS -> "Matrículas, expedientes, traslados de sección y promoción.";
+            case TRAMITES -> "Constancias, certificados, traslados y otras solicitudes.";
+            case NOTAS -> "Tareas, calificaciones y cierre de bimestre.";
+            case ASISTENCIAS -> "Registro diario de asistencia y reportes.";
+            case PAGOS -> "Cobros y actividades con costo.";
+            case REPORTES -> "Reportes, libretas y exportaciones a Excel.";
+            case DOCENTES -> "Directorio y ficha del personal docente.";
+            case ACADEMICO -> "Años, grados, secciones, cursos y asignación docente.";
+            case SEGURIDAD -> "Usuarios, roles y permisos. Concede con cuidado.";
+            case CONFIGURACION -> "Datos de la institución, parámetros, bimestres y API. Concede con cuidado.";
+        };
+    }
+
+    /** Módulos delicados: dan control sobre el resto del sistema. */
+    public boolean isSensible() {
+        return this == SEGURIDAD || this == CONFIGURACION;
+    }
 
     /** Primer módulo (en orden del menú) al que el rol tiene acceso, o null si no tiene ninguno. */
     public static Modulo primero(Map<String, String> permisos) {

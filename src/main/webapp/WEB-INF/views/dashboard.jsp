@@ -122,6 +122,14 @@
                         <span class="cuenta"><c:out value="${resumen.pagosPendientesCantidad}"/></span>
                     </a>
                 </c:if>
+                <c:if test="${permisos['TRAMITES'] != null and tramitesPendientes > 0}">
+                    <c:set var="hayPendientes" value="true"/>
+                    <a class="pendiente" href="${ctx}/tramites">
+                        <span class="material-symbols-outlined" aria-hidden="true">contract</span>
+                        <span class="txt"><strong>Trámites pendientes</strong><span><c:choose><c:when test="${tramitesVencidos > 0}">${tramitesVencidos} fuera de plazo</c:when><c:otherwise>Todos dentro del plazo</c:otherwise></c:choose></span></span>
+                        <span class="cuenta"><c:out value="${tramitesPendientes}"/></span>
+                    </a>
+                </c:if>
                 <c:if test="${alcanceTotal and permisos['ASISTENCIAS'] != null and resumen.registradosHoy == 0}">
                     <c:set var="hayPendientes" value="true"/>
                     <a class="pendiente" href="${ctx}/asistencias">
