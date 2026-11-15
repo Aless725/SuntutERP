@@ -12,7 +12,7 @@
             <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-4"><label class="form-label" for="anio">Ocupación del año</label>
                     <select class="form-select" id="anio" name="anio">
-                        <c:forEach var="a" items="${anios}"><option value="${a.anio}" ${a.anio == anioFiltro ? 'selected' : ''}>${a.anio}</option></c:forEach>
+                        <c:forEach var="a" items="${anios}"><option value="${a.año}" ${a.año == anioFiltro ? 'selected' : ''}>${a.año}</option></c:forEach>
                         <c:if test="${empty anios}"><option value="${anioFiltro}">${anioFiltro}</option></c:if>
                     </select></div>
                 <div class="col-6 col-md-3"><button class="btn btn-outline-secondary w-100" type="submit"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Ver</button></div>

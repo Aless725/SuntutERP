@@ -40,7 +40,7 @@ public class AsistenciaController {
         model.addAttribute("fecha", dia);
         model.addAttribute("hoy", LocalDate.now());
         if (seccionId != null) {
-            model.addAttribute("filas", facade.listarAsistencia(seccionId, dia, facade.anioActual()));
+            model.addAttribute("filas", facade.listarAsistencia(seccionId, dia, facade.añoActual()));
         }
         return "asistencias/registro";
     }

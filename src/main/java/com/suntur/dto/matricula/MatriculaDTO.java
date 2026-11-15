@@ -5,7 +5,7 @@ import java.time.LocalDate;
 /** Matrícula con datos del estudiante, la sección y el expediente, lista para mostrar en pantalla. */
 public class MatriculaDTO {
     private int id;
-    private int anio;
+    private int año;
     private int seccionId;
     private int estudianteId;
     private String dni;
@@ -27,8 +27,8 @@ public class MatriculaDTO {
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
-    public int getAnio() { return anio; }
-    public void setAnio(int anio) { this.anio = anio; }
+    public int getAño() { return año; }
+    public void setAño(int año) { this.año = año; }
     public int getSeccionId() { return seccionId; }
     public void setSeccionId(int seccionId) { this.seccionId = seccionId; }
     public int getEstudianteId() { return estudianteId; }

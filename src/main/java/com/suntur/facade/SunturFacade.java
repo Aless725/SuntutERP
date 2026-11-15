@@ -25,7 +25,7 @@ import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.dto.matricula.PromocionDTO;
 import com.suntur.dto.reporte.PromedioSeccionDTO;
 import com.suntur.dto.reporte.ResumenDTO;
-import com.suntur.model.academico.AnioLectivo;
+import com.suntur.model.academico.AñoLectivo;
 import com.suntur.model.academico.Curso;
 import com.suntur.model.academico.Grado;
 import com.suntur.model.academico.Seccion;
@@ -33,7 +33,7 @@ import com.suntur.model.estudiante.Estudiante;
 import com.suntur.model.finanzas.Actividad;
 import com.suntur.model.seguridad.Rol;
 import com.suntur.model.seguridad.Usuario;
-import com.suntur.service.academico.AnioLectivoService;
+import com.suntur.service.academico.AñoLectivoService;
 import com.suntur.service.academico.AsignacionService;
 import com.suntur.service.academico.CursoService;
 import com.suntur.service.academico.GradoService;
@@ -56,7 +56,7 @@ import com.suntur.service.seguridad.SeguridadService;
 @Service
 public class SunturFacade {
 
-    private final AnioLectivoService anioLectivoService;
+    private final AñoLectivoService añoLectivoService;
     private final SeguridadService seguridadService;
     private final EstudianteService estudianteService;
     private final MatriculaService matriculaService;
@@ -72,7 +72,7 @@ public class SunturFacade {
     private final AsignacionService asignacionService;
     private final HorarioService horarioService;
 
-    public SunturFacade(AnioLectivoService anioLectivoService,
+    public SunturFacade(AñoLectivoService añoLectivoService,
             SeguridadService seguridadService,
             EstudianteService estudianteService,
             MatriculaService matriculaService,
@@ -87,7 +87,7 @@ public class SunturFacade {
             SeccionService seccionService,
             AsignacionService asignacionService,
             HorarioService horarioService) {
-        this.anioLectivoService = anioLectivoService;
+        this.añoLectivoService = añoLectivoService;
         this.seguridadService = seguridadService;
         this.estudianteService = estudianteService;
         this.matriculaService = matriculaService;
@@ -105,36 +105,36 @@ public class SunturFacade {
     }
 
     // ---------------------------------------------------------------- Años lectivos: año vigente, apertura, cierre y validación de que un año admita cambios.
-    public int anioActual() {
-        return anioLectivoService.anioActual();
+    public int añoActual() {
+        return añoLectivoService.añoActual();
     }
 
-    public boolean anioFijadoPorConfiguracion() {
-        return anioLectivoService.anioFijadoPorConfiguracion();
+    public boolean añoFijadoPorConfiguracion() {
+        return añoLectivoService.añoFijadoPorConfiguracion();
     }
 
-    public List<AnioLectivo> listarAnios() {
-        return anioLectivoService.listarAnios();
+    public List<AñoLectivo> listarAños() {
+        return añoLectivoService.listarAños();
     }
 
-    public AnioLectivo obtenerAnio(int anio) {
-        return anioLectivoService.obtenerAnio(anio);
+    public AñoLectivo obtenerAño(int año) {
+        return añoLectivoService.obtenerAño(año);
     }
 
-    public void guardarAnio(int anio, LocalDate inicio, LocalDate fin, boolean nuevo) {
-        anioLectivoService.guardarAnio(anio, inicio, fin, nuevo);
+    public void guardarAño(int año, LocalDate inicio, LocalDate fin, boolean nuevo) {
+        añoLectivoService.guardarAño(año, inicio, fin, nuevo);
     }
 
-    public void marcarAnioActual(int anio) {
-        anioLectivoService.marcarAnioActual(anio);
+    public void marcarAñoActual(int año) {
+        añoLectivoService.marcarAñoActual(año);
     }
 
-    public void cambiarEstadoAnio(int anio, boolean cerrar) {
-        anioLectivoService.cambiarEstadoAnio(anio, cerrar);
+    public void cambiarEstadoAño(int año, boolean cerrar) {
+        añoLectivoService.cambiarEstadoAño(año, cerrar);
     }
 
-    public void eliminarAnio(int anio) {
-        anioLectivoService.eliminarAnio(anio);
+    public void eliminarAño(int año) {
+        añoLectivoService.eliminarAño(año);
     }
 
     // ---------------------------------------------------------------- Autenticación, usuarios, roles, permisos por módulo y alcance de secciones.
@@ -207,8 +207,8 @@ public class SunturFacade {
         estudianteService.eliminarEstudiante(id);
     }
 
-    public List<EstudianteListaDTO> buscarEstudiantes(String texto, String estado, int anio, Integer seccionId, Integer cursoId, Set<Integer> permitidas) {
-        return estudianteService.buscarEstudiantes(texto, estado, anio, seccionId, cursoId, permitidas);
+    public List<EstudianteListaDTO> buscarEstudiantes(String texto, String estado, int año, Integer seccionId, Integer cursoId, Set<Integer> permitidas) {
+        return estudianteService.buscarEstudiantes(texto, estado, año, seccionId, cursoId, permitidas);
     }
 
     public boolean estudianteEnSecciones(int estudianteId, Set<Integer> permitidas) {
@@ -224,16 +224,16 @@ public class SunturFacade {
     }
 
     // ---------------------------------------------------------------- Matrícula: registro con expediente, estados, constancia y traslado interno de sección.
-    public List<MatriculaDTO> listarMatriculas(int anio) {
-        return matriculaService.listarMatriculas(anio);
+    public List<MatriculaDTO> listarMatriculas(int año) {
+        return matriculaService.listarMatriculas(año);
     }
 
-    public void matricular(int estudianteId, int seccionId, int anio) {
-        matriculaService.matricular(estudianteId, seccionId, anio);
+    public void matricular(int estudianteId, int seccionId, int año) {
+        matriculaService.matricular(estudianteId, seccionId, año);
     }
 
-    public int matricular(int estudianteId, int seccionId, int anio, boolean docDni, boolean docPartida, boolean docCertificado, String observacion) {
-        return matriculaService.matricular(estudianteId, seccionId, anio, docDni, docPartida, docCertificado, observacion);
+    public int matricular(int estudianteId, int seccionId, int año, boolean docDni, boolean docPartida, boolean docCertificado, String observacion) {
+        return matriculaService.matricular(estudianteId, seccionId, año, docDni, docPartida, docCertificado, observacion);
     }
 
     public MatriculaDTO obtenerMatricula(int id) {
@@ -291,8 +291,8 @@ public class SunturFacade {
     }
 
     // ---------------------------------------------------------------- Calificaciones y boleta de notas.
-    public List<NotaDTO> listarNotas(int seccionId, int cursoId, int bimestre, int anio) {
-        return notaService.listarNotas(seccionId, cursoId, bimestre, anio);
+    public List<NotaDTO> listarNotas(int seccionId, int cursoId, int bimestre, int año) {
+        return notaService.listarNotas(seccionId, cursoId, bimestre, año);
     }
 
     public int guardarNotas(Map<Integer, String> notasPorMatricula, int cursoId, int bimestre) {
@@ -304,8 +304,8 @@ public class SunturFacade {
     }
 
     // ---------------------------------------------------------------- Registro de asistencia.
-    public List<AsistenciaDTO> listarAsistencia(int seccionId, LocalDate fecha, int anio) {
-        return asistenciaService.listarAsistencia(seccionId, fecha, anio);
+    public List<AsistenciaDTO> listarAsistencia(int seccionId, LocalDate fecha, int año) {
+        return asistenciaService.listarAsistencia(seccionId, fecha, año);
     }
 
     public int guardarAsistencia(Map<Integer, String> estadoPorMatricula, LocalDate fecha) {
@@ -321,12 +321,12 @@ public class SunturFacade {
         pagoService.crearActividad(nombre, descripcion, monto, fecha);
     }
 
-    public int asignarActividad(int actividadId, int seccionId, int anio) {
-        return pagoService.asignarActividad(actividadId, seccionId, anio);
+    public int asignarActividad(int actividadId, int seccionId, int año) {
+        return pagoService.asignarActividad(actividadId, seccionId, año);
     }
 
-    public List<PagoDTO> listarPagos(int anio, String estado) {
-        return pagoService.listarPagos(anio, estado);
+    public List<PagoDTO> listarPagos(int año, String estado) {
+        return pagoService.listarPagos(año, estado);
     }
 
     public void registrarPago(int pagoId) {
@@ -334,12 +334,12 @@ public class SunturFacade {
     }
 
     // ---------------------------------------------------------------- Reportes y resúmenes del tablero.
-    public ResumenDTO resumen(int anio) {
-        return reporteService.resumen(anio);
+    public ResumenDTO resumen(int año) {
+        return reporteService.resumen(año);
     }
 
-    public List<PromedioSeccionDTO> promediosPorSeccion(int anio) {
-        return reporteService.promediosPorSeccion(anio);
+    public List<PromedioSeccionDTO> promediosPorSeccion(int año) {
+        return reporteService.promediosPorSeccion(año);
     }
 
     // ---------------------------------------------------------------- Perfil central del docente.
@@ -377,12 +377,12 @@ public class SunturFacade {
         return seccionService.listarSeccionesPara(permitidas);
     }
 
-    public List<SeccionAforoDTO> listarSeccionesAforo(int anio) {
-        return seccionService.listarSeccionesAforo(anio);
+    public List<SeccionAforoDTO> listarSeccionesAforo(int año) {
+        return seccionService.listarSeccionesAforo(año);
     }
 
-    public SeccionAforoDTO obtenerSeccionAforo(int id, int anio) {
-        return seccionService.obtenerSeccionAforo(id, anio);
+    public SeccionAforoDTO obtenerSeccionAforo(int id, int año) {
+        return seccionService.obtenerSeccionAforo(id, año);
     }
 
     public void guardarSeccionConAforo(int id, String nivel, int grado, String nombre, int vacantes) {
@@ -406,20 +406,20 @@ public class SunturFacade {
         return asignacionService.listarDocentesAsignables();
     }
 
-    public List<AsignacionDTO> listarAsignaciones(int anio) {
-        return asignacionService.listarAsignaciones(anio);
+    public List<AsignacionDTO> listarAsignaciones(int año) {
+        return asignacionService.listarAsignaciones(año);
     }
 
-    public List<CoberturaSeccionDTO> coberturaSecciones(int anio, String nivel, Integer grado, List<AsignacionDTO> asignaciones) {
-        return asignacionService.coberturaSecciones(anio, nivel, grado, asignaciones);
+    public List<CoberturaSeccionDTO> coberturaSecciones(int año, String nivel, Integer grado, List<AsignacionDTO> asignaciones) {
+        return asignacionService.coberturaSecciones(año, nivel, grado, asignaciones);
     }
 
-    public List<CargaDocenteDTO> cargasDocentes(int anio) {
-        return asignacionService.cargasDocentes(anio);
+    public List<CargaDocenteDTO> cargasDocentes(int año) {
+        return asignacionService.cargasDocentes(año);
     }
 
-    public int guardarMatrizAsignacion(int anio, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
-        return asignacionService.guardarMatrizAsignacion(anio, seccionIds, deseadas);
+    public int guardarMatrizAsignacion(int año, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
+        return asignacionService.guardarMatrizAsignacion(año, seccionIds, deseadas);
     }
 
     public int copiarAsignaciones(int origen, int destino) {
@@ -435,8 +435,8 @@ public class SunturFacade {
         return horarioService.bloquesDeAsignacion(asignacionId);
     }
 
-    public List<BloqueHorarioDTO> horarioDelDocente(int anio, int usuarioId) {
-        return horarioService.horarioDelDocente(anio, usuarioId);
+    public List<BloqueHorarioDTO> horarioDelDocente(int año, int usuarioId) {
+        return horarioService.horarioDelDocente(año, usuarioId);
     }
 
     public void agregarBloque(int asignacionId, int dia, LocalTime inicio, LocalTime fin) {

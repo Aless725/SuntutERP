@@ -7,7 +7,7 @@
 <%@ include file="/WEB-INF/views/fragments/subnav-academico.jspf" %>
 <c:set var="puedeEditar" value="${permisos['ACADEMICO'] == 'EDICION'}"/>
 <c:set var="anioCerrado" value="false"/>
-<c:forEach var="a" items="${anios}"><c:if test="${a.anio == anioFiltro && !a.abierto}"><c:set var="anioCerrado" value="true"/></c:if></c:forEach>
+<c:forEach var="a" items="${anios}"><c:if test="${a.año == anioFiltro && !a.abierto}"><c:set var="anioCerrado" value="true"/></c:if></c:forEach>
 <c:set var="editable" value="${puedeEditar && !anioCerrado}"/>
 <c:set var="qBase" value="anio=${anioFiltro}&nivel=${nivel}"/><c:if test="${grado != null}"><c:set var="qBase" value="${qBase}&grado=${grado}"/></c:if>
 
@@ -30,7 +30,7 @@
     <div class="row g-2 align-items-end">
         <div class="col-6 col-md-2"><label class="form-label" for="anio">Año</label>
             <select class="form-select" id="anio" name="anio">
-                <c:forEach var="a" items="${anios}"><option value="${a.anio}" ${a.anio == anioFiltro ? 'selected' : ''}>${a.anio}${a.abierto ? '' : ' (cerrado)'}</option></c:forEach>
+                <c:forEach var="a" items="${anios}"><option value="${a.año}" ${a.año == anioFiltro ? 'selected' : ''}>${a.año}${a.abierto ? '' : ' (cerrado)'}</option></c:forEach>
                 <c:if test="${empty anios}"><option value="${anioFiltro}">${anioFiltro}</option></c:if>
             </select></div>
         <div class="col-6 col-md-3"><label class="form-label" for="nivel">Nivel</label>
@@ -201,7 +201,7 @@
                 <p class="small text-muted">Trae docentes, horas y franjas de un año anterior (todas las secciones y niveles).</p>
                 <label class="form-label" for="origen">Año de origen</label>
                 <select class="form-select mb-2" id="origen" name="origen">
-                    <c:forEach var="a" items="${anios}"><c:if test="${a.anio != anioFiltro}"><option value="${a.anio}">${a.anio}</option></c:if></c:forEach>
+                    <c:forEach var="a" items="${anios}"><c:if test="${a.año != anioFiltro}"><option value="${a.año}">${a.año}</option></c:if></c:forEach>
                 </select>
                 <button class="btn btn-outline-secondary w-100" type="submit"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copiar al ${anioFiltro}</button>
             </form>

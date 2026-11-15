@@ -19,37 +19,37 @@ public class ReporteDAO extends BaseDAO {
         super(cn);
     }
 
-    public ResumenDTO resumen(int anio, LocalDate hoy) {
+    public ResumenDTO resumen(int año, LocalDate hoy) {
         ResumenDTO r = new ResumenDTO();
         r.setEstudiantes(contar("SELECT COUNT(*) FROM estudiante WHERE estado = 'ACTIVO'"));
-        r.setMatriculas(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA'", anio));
+        r.setMatriculas(contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA'", año));
         r.setUsuarios(contar("SELECT COUNT(*) FROM usuario WHERE activo = TRUE"));
         r.setPagosPendientesCantidad(contar(
                 "SELECT COUNT(*) FROM pago p JOIN matricula m ON m.id = p.matricula_id "
-              + "WHERE m.anio = ? AND p.estado = 'PENDIENTE'", anio));
-        r.setPagosPendientes(sumaPagos(anio, "PENDIENTE"));
-        r.setPagosCobrados(sumaPagos(anio, "PAGADO"));
-        r.setPresentesHoy(asistenciaDelDia(anio, hoy, "P"));
-        r.setTardanzasHoy(asistenciaDelDia(anio, hoy, "T"));
-        r.setFaltasHoy(asistenciaDelDia(anio, hoy, "F"));
+              + "WHERE m.anio = ? AND p.estado = 'PENDIENTE'", año));
+        r.setPagosPendientes(sumaPagos(año, "PENDIENTE"));
+        r.setPagosCobrados(sumaPagos(año, "PAGADO"));
+        r.setPresentesHoy(asistenciaDelDia(año, hoy, "P"));
+        r.setTardanzasHoy(asistenciaDelDia(año, hoy, "T"));
+        r.setFaltasHoy(asistenciaDelDia(año, hoy, "F"));
         return r;
     }
 
-    private BigDecimal sumaPagos(int anio, String estado) {
+    private BigDecimal sumaPagos(int año, String estado) {
         BigDecimal total = uno(
                 "SELECT COALESCE(SUM(p.monto), 0) FROM pago p JOIN matricula m ON m.id = p.matricula_id "
               + "WHERE m.anio = ? AND p.estado = ?",
-                rs -> rs.getBigDecimal(1), anio, estado);
+                rs -> rs.getBigDecimal(1), año, estado);
         return total == null ? BigDecimal.ZERO : total;
     }
 
-    private int asistenciaDelDia(int anio, LocalDate fecha, String estado) {
+    private int asistenciaDelDia(int año, LocalDate fecha, String estado) {
         return contar("SELECT COUNT(*) FROM asistencia a JOIN matricula m ON m.id = a.matricula_id "
-                + "WHERE m.anio = ? AND a.fecha = ? AND a.estado = ?", anio, fecha, estado);
+                + "WHERE m.anio = ? AND a.fecha = ? AND a.estado = ?", año, fecha, estado);
     }
 
     /** Promedio de todas las notas registradas por sección. */
-    public List<PromedioSeccionDTO> promediosPorSeccion(int anio) {
+    public List<PromedioSeccionDTO> promediosPorSeccion(int año) {
         return consultar(
                 "SELECT s.nivel, s.grado, s.nombre, COUNT(DISTINCT m.id) AS alumnos, AVG(n.valor) AS promedio "
               + "FROM seccion s "
@@ -63,6 +63,6 @@ public class ReporteDAO extends BaseDAO {
                     d.setAlumnos(rs.getInt("alumnos"));
                     d.setPromedio(decimal(rs, "promedio"));
                     return d;
-                }, anio);
+                }, año);
     }
 }

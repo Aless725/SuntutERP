@@ -15,7 +15,7 @@ import com.suntur.dto.academico.SeccionAforoDTO;
 import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.dto.matricula.PromocionDTO;
 import com.suntur.exception.NegocioException;
-import com.suntur.service.academico.AnioLectivoService;
+import com.suntur.service.academico.AñoLectivoService;
 
 /** Promoción y ratificación masiva de matrículas al abrir un nuevo año lectivo. */
 @Service
@@ -24,18 +24,18 @@ public class PromocionService {
     private final MatriculaDAO matriculaDAO;
     private final SeccionDAO seccionDAO;
     private final GradoDAO gradoDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoService años;
     private final MatriculaService matriculas;
 
     public PromocionService(MatriculaDAO matriculaDAO,
             SeccionDAO seccionDAO,
             GradoDAO gradoDAO,
-            AnioLectivoService anios,
+            AñoLectivoService años,
             MatriculaService matriculas) {
         this.matriculaDAO = matriculaDAO;
         this.seccionDAO = seccionDAO;
         this.gradoDAO = gradoDAO;
-        this.anios = anios;
+        this.años = años;
         this.matriculas = matriculas;
     }
 
@@ -50,8 +50,8 @@ public class PromocionService {
         if (origen == destino) {
             throw new NegocioException("El año de origen y el de destino deben ser distintos.");
         }
-        anios.obtenerAnio(origen);
-        if (!anios.obtenerAnio(destino).isAbierto()) {
+        años.obtenerAño(origen);
+        if (!años.obtenerAño(destino).isAbierto()) {
             throw new NegocioException("El año lectivo " + destino + " está cerrado; reábrelo para matricular.");
         }
         Map<Integer, Double> promedios = matriculaDAO.promediosPorMatricula(origen);
@@ -60,7 +60,7 @@ public class PromocionService {
         secciones.forEach(s -> ocupadas.put(s.getId(), s.getMatriculados()));
 
         List<PromocionDTO> filas = new ArrayList<>();
-        List<MatriculaDTO> delOrigen = matriculaDAO.listarPorAnio(origen).stream()
+        List<MatriculaDTO> delOrigen = matriculaDAO.listarPorAño(origen).stream()
                 .filter(m -> !m.isAnulada())
                 .sorted(Comparator.comparing(MatriculaDTO::getNivel).thenComparingInt(MatriculaDTO::getGrado)
                         .thenComparing(MatriculaDTO::getSeccionNombre).thenComparing(MatriculaDTO::getEstudiante))
@@ -144,7 +144,7 @@ public class PromocionService {
     public int[] ejecutarPromocion(int origen, int destino, boolean ratificar) {
         List<PromocionDTO> filas = previsualizarPromocion(origen, destino, ratificar);
         Map<Integer, MatriculaDTO> previas = new HashMap<>();
-        matriculaDAO.listarPorAnio(origen).forEach(m -> previas.put(m.getId(), m));
+        matriculaDAO.listarPorAño(origen).forEach(m -> previas.put(m.getId(), m));
         int promovidos = 0, ratificados = 0, omitidos = 0;
         for (PromocionDTO f : filas) {
             if (!f.isEjecutable()) {

@@ -10,7 +10,7 @@
 </div>
 
 <div class="boleta-titulo">
-    <h2 class="h4 mb-1">I.E. San José Marello N° 1220 - Boleta de notas <c:out value="${boleta.matricula.anio}"/></h2>
+    <h2 class="h4 mb-1">I.E. San José Marello N° 1220 - Boleta de notas <c:out value="${boleta.matricula.año}"/></h2>
     <div><strong>Estudiante:</strong> <c:out value="${boleta.matricula.estudiante}"/> &nbsp;|&nbsp;
          <strong>DNI:</strong> <c:out value="${boleta.matricula.dni}"/> &nbsp;|&nbsp;
          <strong>Sección:</strong> <c:out value="${boleta.matricula.seccion}"/></div>

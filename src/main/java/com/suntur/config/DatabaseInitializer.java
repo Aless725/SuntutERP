@@ -17,7 +17,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import com.suntur.dao.academico.AnioLectivoDAO;
+import com.suntur.dao.academico.AñoLectivoDAO;
 import com.suntur.dao.academico.CursoDAO;
 import com.suntur.dao.academico.GradoDAO;
 import com.suntur.dao.academico.SeccionDAO;
@@ -31,7 +31,7 @@ import com.suntur.dao.matricula.MatriculaDAO;
 import com.suntur.dao.seguridad.RolDAO;
 import com.suntur.dao.seguridad.UsuarioDAO;
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.academico.AnioLectivo;
+import com.suntur.model.academico.AñoLectivo;
 import com.suntur.model.academico.Curso;
 import com.suntur.model.academico.Seccion;
 import com.suntur.model.estudiante.Estudiante;
@@ -65,7 +65,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     private final RolDAO rolDAO;
     private final DocenteSeccionDAO docenteSeccionDAO;
     private final GradoDAO gradoDAO;
-    private final AnioLectivoDAO anioLectivoDAO;
+    private final AñoLectivoDAO añoLectivoDAO;
     private final SunturFacade facade;
     private final boolean sembrarDemo;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -73,7 +73,7 @@ public class DatabaseInitializer implements ApplicationRunner {
     public DatabaseInitializer(Conexion cn, UsuarioDAO usuarioDAO, SeccionDAO seccionDAO, CursoDAO cursoDAO,
                                ActividadDAO actividadDAO, EstudianteDAO estudianteDAO, MatriculaDAO matriculaDAO,
                                NotaDAO notaDAO, AsistenciaDAO asistenciaDAO, PagoDAO pagoDAO, RolDAO rolDAO,
-                               DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AnioLectivoDAO anioLectivoDAO,
+                               DocenteSeccionDAO docenteSeccionDAO, GradoDAO gradoDAO, AñoLectivoDAO añoLectivoDAO,
                                SunturFacade facade,
                                @Value("${suntur.seed-demo:false}") boolean sembrarDemo) {
         this.cn = cn;
@@ -90,7 +90,7 @@ public class DatabaseInitializer implements ApplicationRunner {
         this.rolDAO = rolDAO;
         this.docenteSeccionDAO = docenteSeccionDAO;
         this.gradoDAO = gradoDAO;
-        this.anioLectivoDAO = anioLectivoDAO;
+        this.añoLectivoDAO = añoLectivoDAO;
         this.sembrarDemo = sembrarDemo;
     }
 
@@ -184,14 +184,14 @@ public class DatabaseInitializer implements ApplicationRunner {
                 gradoDAO.insertar("Secundaria", g);
             }
         }
-        if (anioLectivoDAO.contar() == 0) {
-            int anio = facade.anioActual();
-            AnioLectivo lectivo = new AnioLectivo();
-            lectivo.setAnio(anio);
-            lectivo.setFechaInicio(LocalDate.of(anio, 3, 1));
-            lectivo.setFechaFin(LocalDate.of(anio, 12, 20));
+        if (añoLectivoDAO.contar() == 0) {
+            int año = facade.añoActual();
+            AñoLectivo lectivo = new AñoLectivo();
+            lectivo.setAño(año);
+            lectivo.setFechaInicio(LocalDate.of(año, 3, 1));
+            lectivo.setFechaFin(LocalDate.of(año, 12, 20));
             lectivo.setActual(true);
-            anioLectivoDAO.insertar(lectivo);
+            añoLectivoDAO.insertar(lectivo);
         }
         if (cursoDAO.contar() == 0) {
             for (String nombre : List.of("Matemática", "Comunicación", "Ciencia y Tecnología", "Personal Social",
@@ -217,7 +217,7 @@ public class DatabaseInitializer implements ApplicationRunner {
             {"71234505", "Sofía", "Vargas León"}, {"71234506", "Joaquín", "Salazar Paredes"},
             {"71234507", "Luciana", "Chávez Ortiz"}, {"71234508", "Andrés", "Medina Cruz"}};
         List<Seccion> secciones = seccionDAO.listar();
-        int anio = facade.anioActual();
+        int año = facade.añoActual();
         // La docente de ejemplo solo ve la primera sección.
         docenteSeccionDAO.reemplazar(docenteId, List.of(secciones.get(0).getId()));
         // Los primeros 5 alumnos van a la primera sección y el resto a la segunda.
@@ -235,7 +235,7 @@ public class DatabaseInitializer implements ApplicationRunner {
             Matricula m = new Matricula();
             m.setEstudianteId(estId);
             m.setSeccionId(secciones.get(i < 5 ? 0 : 1).getId());
-            m.setAnio(anio);
+            m.setAño(año);
             m.setFecha(LocalDate.now());
             m.setDocDni(true);
             m.setDocPartida(i != 2 && i != 5);
@@ -251,8 +251,8 @@ public class DatabaseInitializer implements ApplicationRunner {
             asistenciaDAO.guardar(matId, LocalDate.now(), i % 4 == 3 ? "F" : (i % 4 == 2 ? "T" : "P"));
         }
         Actividad paseo = actividadDAO.listar().stream().filter(a -> a.getNombre().startsWith("Paseo")).findFirst().orElseThrow();
-        pagoDAO.asignarASeccion(paseo.getId(), secciones.get(0).getId(), anio);
-        pagoDAO.listar(anio, "PENDIENTE").stream().limit(2).forEach(p -> pagoDAO.marcarPagado(p.getId(), LocalDate.now()));
+        pagoDAO.asignarASeccion(paseo.getId(), secciones.get(0).getId(), año);
+        pagoDAO.listar(año, "PENDIENTE").stream().limit(2).forEach(p -> pagoDAO.marcarPagado(p.getId(), LocalDate.now()));
     }
 
     /** Roles base: ADMIN (todo y todas las secciones) y DOCENTE (solo sus secciones). */

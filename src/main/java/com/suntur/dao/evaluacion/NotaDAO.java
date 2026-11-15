@@ -16,7 +16,7 @@ public class NotaDAO extends BaseDAO {
     }
 
     /** Alumnos matriculados en la sección con su nota (o null) para el curso y bimestre indicados. */
-    public List<NotaDTO> listarPorSeccion(int seccionId, int anio, int cursoId, int bimestre) {
+    public List<NotaDTO> listarPorSeccion(int seccionId, int año, int cursoId, int bimestre) {
         return consultar(
                 "SELECT m.id AS matricula_id, e.apellidos, e.nombres, n.valor "
               + "FROM matricula m "
@@ -30,7 +30,7 @@ public class NotaDAO extends BaseDAO {
                     d.setEstudiante(rs.getString("apellidos") + ", " + rs.getString("nombres"));
                     d.setValor(entero(rs, "valor"));
                     return d;
-                }, cursoId, bimestre, seccionId, anio);
+                }, cursoId, bimestre, seccionId, año);
     }
 
     /** Inserta o actualiza la nota (clave: matrícula + curso + bimestre). */

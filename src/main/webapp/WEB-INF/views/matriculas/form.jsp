@@ -15,7 +15,7 @@
                         <label class="form-label" for="anioSel">Año lectivo</label>
                         <select class="form-select" id="anioSel" data-cambiar-anio="${ctx}/matriculas/nueva?anio=">
                             <c:forEach var="a" items="${anios}">
-                                <option value="${a.anio}" ${a.anio == anioForm ? 'selected' : ''}><c:out value="${a.anio}"/><c:if test="${a.actual}"> (actual)</c:if><c:if test="${not a.abierto}"> · cerrado</c:if></option>
+                                <option value="${a.año}" ${a.año == anioForm ? 'selected' : ''}><c:out value="${a.año}"/><c:if test="${a.actual}"> (actual)</c:if><c:if test="${not a.abierto}"> · cerrado</c:if></option>
                             </c:forEach>
                             <c:if test="${empty anios}"><option value="${anioForm}" selected>${anioForm}</option></c:if>
                         </select>

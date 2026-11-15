@@ -7,7 +7,7 @@
 <div class="resumen-alumno">
     <div><span class="k">Estudiante</span><span class="v"><c:out value="${m.estudiante}"/></span></div>
     <div><span class="k">DNI</span><span class="v"><c:out value="${m.dni}"/></span></div>
-    <div><span class="k">Sección · Año</span><span class="v"><c:out value="${m.seccion}"/> · <c:out value="${m.anio}"/></span></div>
+    <div><span class="k">Sección · Año</span><span class="v"><c:out value="${m.seccion}"/> · <c:out value="${m.año}"/></span></div>
     <div><span class="k">Apoderado</span><span class="v"><c:out value="${empty m.apoderado ? '—' : m.apoderado}"/><c:if test="${not empty m.telefonoApoderado}"> · <c:out value="${m.telefonoApoderado}"/></c:if></span></div>
 </div>
 
@@ -44,7 +44,7 @@
 
     <div class="d-flex gap-2">
         <button class="btn btn-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Guardar expediente</button>
-        <a class="btn btn-outline-secondary" href="${ctx}/matriculas?anio=${m.anio}">Cancelar</a>
+        <a class="btn btn-outline-secondary" href="${ctx}/matriculas?anio=${m.año}">Cancelar</a>
     </div>
 </form>
 

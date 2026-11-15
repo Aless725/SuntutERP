@@ -32,8 +32,8 @@ public class NotaService {
         this.matriculaDAO = matriculaDAO;
     }
 
-    public List<NotaDTO> listarNotas(int seccionId, int cursoId, int bimestre, int anio) {
-        return notaDAO.listarPorSeccion(seccionId, anio, cursoId, bimestre);
+    public List<NotaDTO> listarNotas(int seccionId, int cursoId, int bimestre, int año) {
+        return notaDAO.listarPorSeccion(seccionId, año, cursoId, bimestre);
     }
 
     /**

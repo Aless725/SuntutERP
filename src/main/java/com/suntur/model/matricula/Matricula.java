@@ -12,7 +12,7 @@ public class Matricula {
     private int id;
     private int estudianteId;
     private int seccionId;
-    private int anio;
+    private int año;
     private LocalDate fecha;
     private String estado = ACTIVA;
     private boolean docDni;
@@ -28,8 +28,8 @@ public class Matricula {
     public void setEstudianteId(int estudianteId) { this.estudianteId = estudianteId; }
     public int getSeccionId() { return seccionId; }
     public void setSeccionId(int seccionId) { this.seccionId = seccionId; }
-    public int getAnio() { return anio; }
-    public void setAnio(int anio) { this.anio = anio; }
+    public int getAño() { return año; }
+    public void setAño(int año) { this.año = año; }
     public LocalDate getFecha() { return fecha; }
     public void setFecha(LocalDate fecha) { this.fecha = fecha; }
     public String getEstado() { return estado; }

@@ -70,12 +70,12 @@ public class SeccionDAO extends BaseDAO implements CrudDAO<Seccion> {
           + "FROM seccion s LEFT JOIN seccion_config c ON c.seccion_id = s.id ";
 
     /** Secciones con aforo y matriculados activos del año indicado. */
-    public List<SeccionAforoDTO> listarConAforo(int anio) {
-        return consultar(SELECT_AFORO + "ORDER BY s.nivel, s.grado, s.nombre", SeccionDAO::mapearAforo, anio);
+    public List<SeccionAforoDTO> listarConAforo(int año) {
+        return consultar(SELECT_AFORO + "ORDER BY s.nivel, s.grado, s.nombre", SeccionDAO::mapearAforo, año);
     }
 
-    public SeccionAforoDTO buscarConAforo(int id, int anio) {
-        return uno(SELECT_AFORO + "WHERE s.id = ?", SeccionDAO::mapearAforo, anio, id);
+    public SeccionAforoDTO buscarConAforo(int id, int año) {
+        return uno(SELECT_AFORO + "WHERE s.id = ?", SeccionDAO::mapearAforo, año, id);
     }
 
     public boolean existe(String nivel, int grado, String nombre, int excluirId) {
@@ -135,8 +135,8 @@ public class SeccionDAO extends BaseDAO implements CrudDAO<Seccion> {
         return v == null ? VACANTES_POR_DEFECTO : v;
     }
 
-    public int contarMatriculasActivas(int seccionId, int anio) {
+    public int contarMatriculasActivas(int seccionId, int año) {
         return contar("SELECT COUNT(*) FROM matricula WHERE seccion_id = ? AND anio = ? AND estado <> 'ANULADA'",
-                seccionId, anio);
+                seccionId, año);
     }
 }

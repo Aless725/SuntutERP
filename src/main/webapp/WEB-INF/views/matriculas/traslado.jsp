@@ -8,7 +8,7 @@
     <div><span class="k">Estudiante</span><span class="v"><c:out value="${m.estudiante}"/></span></div>
     <div><span class="k">DNI</span><span class="v"><c:out value="${m.dni}"/></span></div>
     <div><span class="k">Sección actual</span><span class="v"><c:out value="${m.seccion}"/></span></div>
-    <div><span class="k">Año</span><span class="v"><c:out value="${m.anio}"/></span></div>
+    <div><span class="k">Año</span><span class="v"><c:out value="${m.año}"/></span></div>
 </div>
 
 <form method="post" action="${ctx}/matriculas/${m.id}/traslado" style="max-width:820px">
@@ -36,7 +36,7 @@
     </div>
     <div class="d-flex gap-2">
         <c:if test="${not empty destinos}"><button class="btn btn-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">check</span>Confirmar traslado</button></c:if>
-        <a class="btn btn-outline-secondary" href="${ctx}/matriculas?anio=${m.anio}">Cancelar</a>
+        <a class="btn btn-outline-secondary" href="${ctx}/matriculas?anio=${m.año}">Cancelar</a>
     </div>
 </form>
 

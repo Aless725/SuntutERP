@@ -2,7 +2,7 @@ package com.suntur.dto.academico;
 /** Docente asignado a un curso en una sección durante un año lectivo. */
 public class AsignacionDTO {
     private int id;
-    private int anio;
+    private int año;
     private int usuarioId;
     private String docente;
     private int seccionId;
@@ -14,8 +14,8 @@ public class AsignacionDTO {
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
-    public int getAnio() { return anio; }
-    public void setAnio(int anio) { this.anio = anio; }
+    public int getAño() { return año; }
+    public void setAño(int año) { this.año = año; }
     public int getUsuarioId() { return usuarioId; }
     public void setUsuarioId(int usuarioId) { this.usuarioId = usuarioId; }
     public String getDocente() { return docente; }

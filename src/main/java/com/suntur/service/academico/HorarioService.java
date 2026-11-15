@@ -19,12 +19,12 @@ public class HorarioService {
     private static final LocalTime JORNADA_FIN = LocalTime.of(17, 0);
 
     private final AsignacionDAO asignacionDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoService años;
 
     public HorarioService(AsignacionDAO asignacionDAO,
-            AnioLectivoService anios) {
+            AñoLectivoService años) {
         this.asignacionDAO = asignacionDAO;
-        this.anios = anios;
+        this.años = años;
     }
 
     public AsignacionDTO obtenerAsignacion(int id) {
@@ -40,13 +40,13 @@ public class HorarioService {
     }
 
     /** Franjas de todas las asignaciones del docente en el año (para ver su semana completa). */
-    public List<BloqueHorarioDTO> horarioDelDocente(int anio, int usuarioId) {
-        return asignacionDAO.bloquesPorAnio(anio).stream().filter(b -> b.getUsuarioId() == usuarioId).toList();
+    public List<BloqueHorarioDTO> horarioDelDocente(int año, int usuarioId) {
+        return asignacionDAO.bloquesPorAño(año).stream().filter(b -> b.getUsuarioId() == usuarioId).toList();
     }
 
     public void agregarBloque(int asignacionId, int dia, LocalTime inicio, LocalTime fin) {
         AsignacionDTO a = obtenerAsignacion(asignacionId);
-        anios.exigirAnioAbierto(a.getAnio());
+        años.exigirAñoAbierto(a.getAño());
         if (dia < 1 || dia > 5) {
             throw new NegocioException("Elige un día de lunes a viernes.");
         }
@@ -60,8 +60,8 @@ public class HorarioService {
         nuevo.setDia(dia);
         nuevo.setInicio(inicio);
         nuevo.setFin(fin);
-        List<BloqueHorarioDTO> delAnio = asignacionDAO.bloquesPorAnio(a.getAnio());
-        for (BloqueHorarioDTO b : delAnio) {
+        List<BloqueHorarioDTO> delAño = asignacionDAO.bloquesPorAño(a.getAño());
+        for (BloqueHorarioDTO b : delAño) {
             if (!b.cruzaCon(nuevo)) {
                 continue;
             }
@@ -74,7 +74,7 @@ public class HorarioService {
                         + b.getCurso() + " (" + b.getDiaNombre().toLowerCase() + " " + b.getRango() + ").");
             }
         }
-        long usados = delAnio.stream().filter(b -> b.getAsignacionId() == asignacionId)
+        long usados = delAño.stream().filter(b -> b.getAsignacionId() == asignacionId)
                 .mapToLong(BloqueHorarioDTO::getMinutos).sum() + nuevo.getMinutos();
         long permitidos = (long) a.getHorasSemanales() * PERIODO_MINUTOS;
         if (usados > permitidos) {

@@ -38,8 +38,8 @@ public class GlobalControllerAdvice {
     }
 
     @ModelAttribute("anioActual")
-    public int anioActual() {
-        return facade.anioActual();
+    public int añoActual() {
+        return facade.añoActual();
     }
 
     @ExceptionHandler(DaoException.class)

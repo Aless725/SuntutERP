@@ -38,40 +38,40 @@ public class AcademicoController {
 
     // ------------------------------------------------------------------ Años lectivos
     @GetMapping("/anios")
-    public String anios(Model model) {
-        model.addAttribute("anios", facade.listarAnios());
-        model.addAttribute("anioFijado", facade.anioFijadoPorConfiguracion());
+    public String años(Model model) {
+        model.addAttribute("anios", facade.listarAños());
+        model.addAttribute("anioFijado", facade.añoFijadoPorConfiguracion());
         return "academico/anios";
     }
 
     @PostMapping("/anios/guardar")
-    public String guardarAnio(@RequestParam int anio,
+    public String guardarAño(@RequestParam(name = "anio") int año,
                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin,
                               @RequestParam(defaultValue = "true") boolean nuevo, RedirectAttributes ra) {
         return ejecutar(ra, "/academico/anios", nuevo ? "Año lectivo creado." : "Fechas actualizadas.",
-                () -> facade.guardarAnio(anio, inicio, fin, nuevo));
+                () -> facade.guardarAño(año, inicio, fin, nuevo));
     }
 
     @PostMapping("/anios/{anio}/actual")
-    public String marcarActual(@PathVariable int anio, RedirectAttributes ra) {
-        return ejecutar(ra, "/academico/anios", "El año " + anio + " es ahora el año actual.",
-                () -> facade.marcarAnioActual(anio));
+    public String marcarActual(@PathVariable("anio") int año, RedirectAttributes ra) {
+        return ejecutar(ra, "/academico/anios", "El año " + año + " es ahora el año actual.",
+                () -> facade.marcarAñoActual(año));
     }
 
     @PostMapping("/anios/{anio}/cerrar")
-    public String cerrar(@PathVariable int anio, RedirectAttributes ra) {
-        return ejecutar(ra, "/academico/anios", "Año " + anio + " cerrado.", () -> facade.cambiarEstadoAnio(anio, true));
+    public String cerrar(@PathVariable("anio") int año, RedirectAttributes ra) {
+        return ejecutar(ra, "/academico/anios", "Año " + año + " cerrado.", () -> facade.cambiarEstadoAño(año, true));
     }
 
     @PostMapping("/anios/{anio}/reabrir")
-    public String reabrir(@PathVariable int anio, RedirectAttributes ra) {
-        return ejecutar(ra, "/academico/anios", "Año " + anio + " reabierto.", () -> facade.cambiarEstadoAnio(anio, false));
+    public String reabrir(@PathVariable("anio") int año, RedirectAttributes ra) {
+        return ejecutar(ra, "/academico/anios", "Año " + año + " reabierto.", () -> facade.cambiarEstadoAño(año, false));
     }
 
     @PostMapping("/anios/{anio}/eliminar")
-    public String eliminarAnio(@PathVariable int anio, RedirectAttributes ra) {
-        return ejecutar(ra, "/academico/anios", "Año " + anio + " eliminado.", () -> facade.eliminarAnio(anio));
+    public String eliminarAño(@PathVariable("anio") int año, RedirectAttributes ra) {
+        return ejecutar(ra, "/academico/anios", "Año " + año + " eliminado.", () -> facade.eliminarAño(año));
     }
 
     // ------------------------------------------------------------------ Grados
@@ -93,11 +93,11 @@ public class AcademicoController {
 
     // ------------------------------------------------------------------ Secciones y aforo
     @GetMapping("/secciones")
-    public String secciones(@RequestParam(required = false) Integer anio, Model model) {
-        int a = anio != null ? anio : facade.anioActual();
+    public String secciones(@RequestParam(name = "anio", required = false) Integer año, Model model) {
+        int a = año != null ? año : facade.añoActual();
         model.addAttribute("secciones", facade.listarSeccionesAforo(a));
         model.addAttribute("grados", facade.listarGrados());
-        model.addAttribute("anios", facade.listarAnios());
+        model.addAttribute("anios", facade.listarAños());
         model.addAttribute("anioFiltro", a);
         return "academico/secciones";
     }
@@ -111,7 +111,7 @@ public class AcademicoController {
     @GetMapping("/secciones/{id}/editar")
     public String seccionEditar(@PathVariable int id, Model model, RedirectAttributes ra) {
         try {
-            model.addAttribute("s", facade.obtenerSeccionAforo(id, facade.anioActual()));
+            model.addAttribute("s", facade.obtenerSeccionAforo(id, facade.añoActual()));
             return formSeccion(model, false);
         } catch (NegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());

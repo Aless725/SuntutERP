@@ -42,7 +42,7 @@ class SunturFacadeTest {
 
     @Test
     void flujoCompletoMatriculaNotasYPagos() {
-        int anio = facade.anioActual();
+        int año = facade.añoActual();
         Estudiante e = new Estudiante();
         e.setDni("99999999");
         e.setNombres("Prueba");
@@ -62,10 +62,10 @@ class SunturFacadeTest {
         assertThrows(NegocioException.class, () -> facade.guardarEstudiante(repetido));
 
         // Matrícula única por año
-        facade.matricular(guardado.getId(), seccion.getId(), anio);
-        assertThrows(NegocioException.class, () -> facade.matricular(guardado.getId(), seccion.getId(), anio));
+        facade.matricular(guardado.getId(), seccion.getId(), año);
+        assertThrows(NegocioException.class, () -> facade.matricular(guardado.getId(), seccion.getId(), año));
 
-        MatriculaDTO mat = facade.listarMatriculas(anio).stream()
+        MatriculaDTO mat = facade.listarMatriculas(año).stream()
                 .filter(m -> "99999999".equals(m.getDni())).findFirst().orElseThrow();
         int cursoId = facade.listarCursos().get(0).getId();
 
@@ -81,15 +81,15 @@ class SunturFacadeTest {
 
         // Pagos: se asigna una actividad a la sección y se cobra
         int actividadId = facade.listarActividades().get(0).getId();
-        assertTrue(facade.asignarActividad(actividadId, seccion.getId(), anio) >= 1);
-        int pagoId = facade.listarPagos(anio, "PENDIENTE").stream()
+        assertTrue(facade.asignarActividad(actividadId, seccion.getId(), año) >= 1);
+        int pagoId = facade.listarPagos(año, "PENDIENTE").stream()
                 .filter(p -> p.getEstudiante().contains("Automática")).findFirst().orElseThrow().getId();
         facade.registrarPago(pagoId);
         assertThrows(NegocioException.class, () -> facade.registrarPago(pagoId));
     }
     @Test
     void expedienteTrasladoYPromocionMasiva() {
-        int anio = facade.anioActual();
+        int año = facade.añoActual();
         Estudiante e = new Estudiante();
         e.setDni("88888801");
         e.setNombres("Expediente");
@@ -103,7 +103,7 @@ class SunturFacadeTest {
         Seccion segundaA = facade.listarSecciones().get(2);   // Primaria 2° A
 
         // Con documentos incompletos queda EN_REVISION y se sabe qué reclamar al apoderado
-        int matId = facade.matricular(estId, primeraA.getId(), anio, true, false, false, "Trae los papeles el lunes");
+        int matId = facade.matricular(estId, primeraA.getId(), año, true, false, false, "Trae los papeles el lunes");
         MatriculaDTO mat = facade.obtenerMatricula(matId);
         assertEquals("EN_REVISION", mat.getEstado());
         assertEquals("Partida de nacimiento, Ficha única / Certificado de estudios", mat.getFaltantes());
@@ -126,21 +126,21 @@ class SunturFacadeTest {
         // Promoción masiva: aprobado pasa de 1° a 2° en el año nuevo
         int cursoId = facade.listarCursos().get(0).getId();
         facade.guardarNotas(java.util.Map.of(matId, "15"), cursoId, 1);
-        int nuevo = anio + 1;
-        facade.guardarAnio(nuevo, LocalDate.of(nuevo, 3, 1), LocalDate.of(nuevo, 12, 20), true);
-        assertThrows(NegocioException.class, () -> facade.previsualizarPromocion(anio, anio, true));
-        var fila = facade.previsualizarPromocion(anio, nuevo, true).stream()
+        int nuevo = año + 1;
+        facade.guardarAño(nuevo, LocalDate.of(nuevo, 3, 1), LocalDate.of(nuevo, 12, 20), true);
+        assertThrows(NegocioException.class, () -> facade.previsualizarPromocion(año, año, true));
+        var fila = facade.previsualizarPromocion(año, nuevo, true).stream()
                 .filter(f -> f.getMatriculaId() == matId).findFirst().orElseThrow();
         assertEquals("PROMUEVE", fila.getAccion());
         assertTrue(fila.getSeccionDestino().startsWith("Primaria 2°"));
 
-        int[] r = facade.ejecutarPromocion(anio, nuevo, true);
+        int[] r = facade.ejecutarPromocion(año, nuevo, true);
         assertTrue(r[0] >= 1);
         MatriculaDTO promovida = facade.listarMatriculas(nuevo).stream()
                 .filter(m -> "88888801".equals(m.getDni())).findFirst().orElseThrow();
         assertEquals(2, promovida.getGrado());
         assertEquals("ACTIVA", promovida.getEstado());
         // Ejecutarla de nuevo no duplica matrículas
-        assertEquals(0, facade.ejecutarPromocion(anio, nuevo, true)[0]);
+        assertEquals(0, facade.ejecutarPromocion(año, nuevo, true)[0]);
     }
 }

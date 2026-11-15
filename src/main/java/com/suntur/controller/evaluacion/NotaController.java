@@ -39,7 +39,7 @@ public class NotaController {
         model.addAttribute("cursoId", cursoId);
         model.addAttribute("bimestre", bimestre);
         if (seccionId != null && cursoId != null) {
-            model.addAttribute("filas", facade.listarNotas(seccionId, cursoId, bimestre, facade.anioActual()));
+            model.addAttribute("filas", facade.listarNotas(seccionId, cursoId, bimestre, facade.añoActual()));
         }
         return "notas/registro";
     }

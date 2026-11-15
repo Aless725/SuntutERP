@@ -81,7 +81,7 @@
                     <tbody>
                     <c:forEach var="m" items="${f.matriculas}">
                         <tr>
-                            <td><c:out value="${m.anio}"/></td>
+                            <td><c:out value="${m.año}"/></td>
                             <td><c:out value="${m.seccion}"/></td>
                             <td><span class="etiqueta-estado e-${fn:toLowerCase(m.estado)}"><c:out value="${m.estado}"/></span></td>
                             <td><c:out value="${m.fecha}"/></td>

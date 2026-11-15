@@ -44,7 +44,7 @@ public class AsignacionDAO extends BaseDAO {
     private static AsignacionDTO mapear(ResultSet rs) throws SQLException {
         AsignacionDTO d = new AsignacionDTO();
         d.setId(rs.getInt("id"));
-        d.setAnio(rs.getInt("anio"));
+        d.setAño(rs.getInt("anio"));
         d.setUsuarioId(rs.getInt("usuario_id"));
         d.setDocente(rs.getString("u_ape") + ", " + rs.getString("u_nom"));
         d.setSeccionId(rs.getInt("seccion_id"));
@@ -71,22 +71,22 @@ public class AsignacionDAO extends BaseDAO {
     }
 
     // ------------------------------------------------------------------ Consultas
-    public List<AsignacionDTO> listarPorAnio(int anio) {
+    public List<AsignacionDTO> listarPorAño(int año) {
         return consultar(SELECT_ASIGNACION + "WHERE a.anio = ? ORDER BY s.nivel, s.grado, s.nombre, c.nombre",
-                AsignacionDAO::mapear, anio);
+                AsignacionDAO::mapear, año);
     }
 
     public AsignacionDTO buscar(int id) {
         return uno(SELECT_ASIGNACION + "WHERE a.id = ?", AsignacionDAO::mapear, id);
     }
 
-    public int contarPorAnio(int anio) {
-        return contar("SELECT COUNT(*) FROM asignacion_docente WHERE anio = ?", anio);
+    public int contarPorAño(int año) {
+        return contar("SELECT COUNT(*) FROM asignacion_docente WHERE anio = ?", año);
     }
 
-    public List<BloqueHorarioDTO> bloquesPorAnio(int anio) {
+    public List<BloqueHorarioDTO> bloquesPorAño(int año) {
         return consultar(SELECT_BLOQUE + "WHERE a.anio = ? ORDER BY h.dia, h.hora_inicio",
-                AsignacionDAO::mapearBloque, anio);
+                AsignacionDAO::mapearBloque, año);
     }
 
     public List<BloqueHorarioDTO> bloquesDe(int asignacionId) {
@@ -116,12 +116,12 @@ public class AsignacionDAO extends BaseDAO {
      *
      * @param deseadas asignaciones que deben quedar (clave seccion-curso); las que existían y no están se eliminan
      */
-    public int aplicarMatriz(int anio, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
+    public int aplicarMatriz(int año, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
         return enTransaccion(con -> {
             Map<String, AsignacionDTO> existentes = new HashMap<>();
             for (int seccionId : seccionIds) {
                 for (AsignacionDTO a : consultarEn(con, SELECT_ASIGNACION + "WHERE a.anio = ? AND a.seccion_id = ?",
-                        AsignacionDAO::mapear, anio, seccionId)) {
+                        AsignacionDAO::mapear, año, seccionId)) {
                     existentes.put(a.getSeccionId() + "-" + a.getCursoId(), a);
                 }
             }
@@ -130,7 +130,7 @@ public class AsignacionDAO extends BaseDAO {
                 AsignacionDTO previa = existentes.remove(d.getSeccionId() + "-" + d.getCursoId());
                 if (previa == null) {
                     insertarEn(con, "INSERT INTO asignacion_docente(anio, usuario_id, seccion_id, curso_id, horas_semanales) "
-                            + "VALUES (?,?,?,?,?)", anio, d.getUsuarioId(), d.getSeccionId(), d.getCursoId(), d.getHorasSemanales());
+                            + "VALUES (?,?,?,?,?)", año, d.getUsuarioId(), d.getSeccionId(), d.getCursoId(), d.getHorasSemanales());
                     cambios++;
                 } else if (previa.getUsuarioId() != d.getUsuarioId() || previa.getHorasSemanales() != d.getHorasSemanales()) {
                     ejecutarEn(con, "UPDATE asignacion_docente SET usuario_id = ?, horas_semanales = ? WHERE id = ?",
@@ -148,7 +148,7 @@ public class AsignacionDAO extends BaseDAO {
     }
 
     /** Copia asignaciones y franjas de un año a otro (todo o nada); no pisa las que ya existen en el destino. */
-    public int copiarAnio(int origen, int destino) {
+    public int copiarAño(int origen, int destino) {
         return enTransaccion(con -> {
             List<AsignacionDTO> fuente = consultarEn(con, SELECT_ASIGNACION + "WHERE a.anio = ?", AsignacionDAO::mapear, origen);
             int copiadas = 0;

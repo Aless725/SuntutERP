@@ -19,12 +19,12 @@ public class ReporteService {
         this.reporteDAO = reporteDAO;
     }
 
-    public ResumenDTO resumen(int anio) {
-        return reporteDAO.resumen(anio, LocalDate.now());
+    public ResumenDTO resumen(int año) {
+        return reporteDAO.resumen(año, LocalDate.now());
     }
 
-    public List<PromedioSeccionDTO> promediosPorSeccion(int anio) {
-        return reporteDAO.promediosPorSeccion(anio);
+    public List<PromedioSeccionDTO> promediosPorSeccion(int año) {
+        return reporteDAO.promediosPorSeccion(año);
     }
 
 }

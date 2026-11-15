@@ -18,14 +18,14 @@ public class SeccionService {
 
     private final SeccionDAO seccionDAO;
     private final GradoDAO gradoDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoService años;
 
     public SeccionService(SeccionDAO seccionDAO,
             GradoDAO gradoDAO,
-            AnioLectivoService anios) {
+            AñoLectivoService años) {
         this.seccionDAO = seccionDAO;
         this.gradoDAO = gradoDAO;
-        this.anios = anios;
+        this.años = años;
     }
 
     public List<Seccion> listarSecciones() {
@@ -38,12 +38,12 @@ public class SeccionService {
         return permitidas == null ? todas : todas.stream().filter(s -> permitidas.contains(s.getId())).toList();
     }
 
-    public List<SeccionAforoDTO> listarSeccionesAforo(int anio) {
-        return seccionDAO.listarConAforo(anio);
+    public List<SeccionAforoDTO> listarSeccionesAforo(int año) {
+        return seccionDAO.listarConAforo(año);
     }
 
-    public SeccionAforoDTO obtenerSeccionAforo(int id, int anio) {
-        SeccionAforoDTO s = seccionDAO.buscarConAforo(id, anio);
+    public SeccionAforoDTO obtenerSeccionAforo(int id, int año) {
+        SeccionAforoDTO s = seccionDAO.buscarConAforo(id, año);
         if (s == null) {
             throw new NegocioException("La sección no existe.");
         }
@@ -85,7 +85,7 @@ public class SeccionService {
         if (cambiaIdentidad && seccionDAO.contarMatriculas(id) > 0) {
             throw new NegocioException("La sección tiene matrículas; no se puede cambiar su nivel ni grado.");
         }
-        int ocupadas = seccionDAO.contarMatriculasActivas(id, anios.anioActual());
+        int ocupadas = seccionDAO.contarMatriculasActivas(id, años.añoActual());
         if (vacantes < ocupadas) {
             throw new NegocioException("El aforo no puede ser menor a los " + ocupadas + " alumnos matriculados.");
         }

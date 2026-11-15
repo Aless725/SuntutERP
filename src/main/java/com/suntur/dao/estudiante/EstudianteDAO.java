@@ -73,7 +73,7 @@ public class EstudianteDAO extends BaseDAO implements CrudDAO<Estudiante> {
      * @param cursoId    si no es null, solo alumnos con notas registradas en ese curso ese año
      * @param permitidas secciones visibles para el usuario; null = todas
      */
-    public List<EstudianteListaDTO> listarFiltrado(String texto, String estado, int anio, Integer seccionId,
+    public List<EstudianteListaDTO> listarFiltrado(String texto, String estado, int año, Integer seccionId,
                                                    Integer cursoId, Collection<Integer> permitidas) {
         StringBuilder sql = new StringBuilder(
                 "SELECT e.id, e.dni, e.nombres, e.apellidos, e.apoderado, e.telefono_apoderado, e.estado, "
@@ -83,7 +83,7 @@ public class EstudianteDAO extends BaseDAO implements CrudDAO<Estudiante> {
               + "LEFT JOIN seccion s ON s.id = m.seccion_id "
               + "WHERE 1 = 1 ");
         List<Object> params = new ArrayList<>();
-        params.add(anio);
+        params.add(año);
         if ("ACTIVO".equals(estado) || "INACTIVO".equals(estado)) {
             sql.append("AND e.estado = ? ");
             params.add(estado);
@@ -102,7 +102,7 @@ public class EstudianteDAO extends BaseDAO implements CrudDAO<Estudiante> {
         if (cursoId != null) {
             sql.append("AND EXISTS (SELECT 1 FROM matricula m2 JOIN nota n ON n.matricula_id = m2.id "
                     + "WHERE m2.estudiante_id = e.id AND m2.anio = ? AND n.curso_id = ?) ");
-            params.add(anio);
+            params.add(año);
             params.add(cursoId);
         }
         if (permitidas != null) {

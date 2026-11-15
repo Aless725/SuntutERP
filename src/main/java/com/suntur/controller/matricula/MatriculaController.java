@@ -18,7 +18,7 @@ import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.dto.matricula.PromocionDTO;
 import com.suntur.exception.NegocioException;
 import com.suntur.facade.SunturFacade;
-import com.suntur.model.academico.AnioLectivo;
+import com.suntur.model.academico.AñoLectivo;
 
 /**
  * Módulo de matrícula: registro con checklist de expediente, estados, constancia imprimible,
@@ -36,8 +36,8 @@ public class MatriculaController {
 
     // ------------------------------------------------------------------ Listado
     @GetMapping
-    public String listar(@RequestParam(required = false) Integer anio, Model model) {
-        int a = anio != null ? anio : facade.anioActual();
+    public String listar(@RequestParam(name = "anio", required = false) Integer año, Model model) {
+        int a = año != null ? año : facade.añoActual();
         List<MatriculaDTO> lista = facade.listarMatriculas(a);
         model.addAttribute("anio", a);
         model.addAttribute("matriculas", lista);
@@ -51,38 +51,38 @@ public class MatriculaController {
     }
 
     // ------------------------------------------------------------------ Nueva matrícula
-    private void cargarFormulario(Model model, int anio) {
-        model.addAttribute("anioForm", anio);
-        model.addAttribute("anios", facade.listarAnios());
+    private void cargarFormulario(Model model, int año) {
+        model.addAttribute("anioForm", año);
+        model.addAttribute("anios", facade.listarAños());
         model.addAttribute("estudiantes", facade.listarEstudiantes(""));
-        model.addAttribute("secciones", facade.listarSeccionesAforo(anio));
+        model.addAttribute("secciones", facade.listarSeccionesAforo(año));
     }
 
     @GetMapping("/nueva")
-    public String nueva(@RequestParam(required = false) Integer anio,
+    public String nueva(@RequestParam(name = "anio", required = false) Integer año,
                         @RequestParam(required = false) Integer estudianteId, Model model) {
-        cargarFormulario(model, anio != null ? anio : facade.anioActual());
+        cargarFormulario(model, año != null ? año : facade.añoActual());
         model.addAttribute("estudianteSel", estudianteId);
         return "matriculas/form";
     }
 
     @PostMapping("/guardar")
-    public String guardar(@RequestParam int estudianteId, @RequestParam int seccionId, @RequestParam int anio,
+    public String guardar(@RequestParam int estudianteId, @RequestParam int seccionId, @RequestParam(name = "anio") int año,
                           @RequestParam(defaultValue = "false") boolean docDni,
                           @RequestParam(defaultValue = "false") boolean docPartida,
                           @RequestParam(defaultValue = "false") boolean docCertificado,
                           @RequestParam(required = false) String observacion,
                           Model model, RedirectAttributes ra) {
         try {
-            facade.matricular(estudianteId, seccionId, anio, docDni, docPartida, docCertificado, observacion);
+            facade.matricular(estudianteId, seccionId, año, docDni, docPartida, docCertificado, observacion);
             boolean completo = docDni && docPartida && docCertificado;
             ra.addFlashAttribute("ok", completo ? "Matrícula registrada y activa."
                     : "Matrícula registrada En revisión: faltan documentos del expediente.");
-            ra.addAttribute("anio", anio);
+            ra.addAttribute("anio", año);
             return "redirect:/matriculas";
         } catch (NegocioException e) {
             model.addAttribute("error", e.getMessage());
-            cargarFormulario(model, anio);
+            cargarFormulario(model, año);
             model.addAttribute("estudianteSel", estudianteId);
             model.addAttribute("seccionSel", seccionId);
             model.addAttribute("docDni", docDni);
@@ -116,7 +116,7 @@ public class MatriculaController {
             facade.actualizarExpediente(id, docDni, docPartida, docCertificado, observacion, estado);
             MatriculaDTO m = facade.obtenerMatricula(id);
             ra.addFlashAttribute("ok", "Expediente actualizado. Estado: " + m.getEstadoEtiqueta() + ".");
-            ra.addAttribute("anio", m.getAnio());
+            ra.addAttribute("anio", m.getAño());
             return "redirect:/matriculas";
         } catch (NegocioException e) {
             model.addAttribute("error", e.getMessage());
@@ -155,7 +155,7 @@ public class MatriculaController {
             facade.cambiarSeccion(id, nuevaSeccionId);
             MatriculaDTO m = facade.obtenerMatricula(id);
             ra.addFlashAttribute("ok", m.getEstudiante() + " fue trasladado a " + m.getSeccion() + ".");
-            ra.addAttribute("anio", m.getAnio());
+            ra.addAttribute("anio", m.getAño());
             return "redirect:/matriculas";
         } catch (NegocioException e) {
             MatriculaDTO m = facade.obtenerMatricula(id);
@@ -174,7 +174,7 @@ public class MatriculaController {
     public String constancia(@PathVariable int id, Model model, RedirectAttributes ra) {
         try {
             MatriculaDTO m = facade.constanciaMatricula(id);
-            AnioLectivo lectivo = facade.obtenerAnio(m.getAnio());
+            AñoLectivo lectivo = facade.obtenerAño(m.getAño());
             model.addAttribute("m", m);
             model.addAttribute("lectivo", lectivo);
             model.addAttribute("fechaEmision", LocalDate.now().format(FECHA_LARGA));
@@ -195,10 +195,10 @@ public class MatriculaController {
                             @RequestParam(required = false) Boolean ratificar,
                             @RequestParam(required = false) String enviado, Model model) {
         boolean rat = enviado == null || Boolean.TRUE.equals(ratificar);
-        int d = destino != null ? destino : facade.anioActual();
-        int o = origen != null ? origen : facade.listarAnios().stream().mapToInt(a -> a.getAnio())
+        int d = destino != null ? destino : facade.añoActual();
+        int o = origen != null ? origen : facade.listarAños().stream().mapToInt(a -> a.getAño())
                 .filter(a -> a < d).max().orElse(d - 1);
-        model.addAttribute("anios", facade.listarAnios());
+        model.addAttribute("anios", facade.listarAños());
         model.addAttribute("origen", o);
         model.addAttribute("destino", d);
         model.addAttribute("ratificar", rat);
@@ -237,15 +237,15 @@ public class MatriculaController {
 
     // ------------------------------------------------------------------ Anular
     @PostMapping("/{id}/anular")
-    public String anular(@PathVariable int id, @RequestParam(required = false) Integer anio, RedirectAttributes ra) {
+    public String anular(@PathVariable int id, @RequestParam(name = "anio", required = false) Integer año, RedirectAttributes ra) {
         try {
             facade.anularMatricula(id);
             ra.addFlashAttribute("ok", "Matrícula anulada.");
         } catch (NegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());
         }
-        if (anio != null) {
-            ra.addAttribute("anio", anio);
+        if (año != null) {
+            ra.addAttribute("anio", año);
         }
         return "redirect:/matriculas";
     }

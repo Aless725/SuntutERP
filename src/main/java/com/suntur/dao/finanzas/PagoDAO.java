@@ -17,7 +17,7 @@ public class PagoDAO extends BaseDAO {
     }
 
     /** Pagos del año; si estado es null o vacío se listan todos. */
-    public List<PagoDTO> listar(int anio, String estado) {
+    public List<PagoDTO> listar(int año, String estado) {
         boolean filtrar = estado != null && !estado.isBlank();
         String sql = "SELECT p.id, p.monto, p.estado, p.fecha_pago, a.nombre AS actividad, "
                 + "e.apellidos, e.nombres, s.nivel, s.grado, s.nombre AS seccion_nombre "
@@ -29,7 +29,7 @@ public class PagoDAO extends BaseDAO {
                 + "WHERE m.anio = ? "
                 + (filtrar ? "AND p.estado = ? " : "")
                 + "ORDER BY p.estado DESC, e.apellidos, e.nombres, p.id";
-        Object[] params = filtrar ? new Object[] { anio, estado } : new Object[] { anio };
+        Object[] params = filtrar ? new Object[] { año, estado } : new Object[] { año };
         return consultar(sql, rs -> {
             PagoDTO d = new PagoDTO();
             d.setId(rs.getInt("id"));
@@ -47,13 +47,13 @@ public class PagoDAO extends BaseDAO {
      * Genera un cobro PENDIENTE de la actividad para cada matrícula activa de la sección
      * que aún no lo tenga. Devuelve cuántos cobros se crearon.
      */
-    public int asignarASeccion(int actividadId, int seccionId, int anio) {
+    public int asignarASeccion(int actividadId, int seccionId, int año) {
         return ejecutar(
                 "INSERT INTO pago(matricula_id, actividad_id, monto, estado) "
               + "SELECT m.id, a.id, a.monto, 'PENDIENTE' FROM matricula m CROSS JOIN actividad a "
               + "WHERE a.id = ? AND m.seccion_id = ? AND m.anio = ? AND m.estado <> 'ANULADA' "
               + "AND NOT EXISTS (SELECT 1 FROM pago p WHERE p.matricula_id = m.id AND p.actividad_id = a.id)",
-                actividadId, seccionId, anio);
+                actividadId, seccionId, año);
     }
 
     /** Marca el pago como PAGADO. Devuelve true si estaba pendiente. */

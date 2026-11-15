@@ -3,15 +3,15 @@ package com.suntur.model.academico;
 import java.time.LocalDate;
 
 /** Año lectivo (tabla anio_lectivo). Solo uno puede estar marcado como actual. */
-public class AnioLectivo {
-    private int anio;
+public class AñoLectivo {
+    private int año;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private boolean actual;
     private String estado = "ABIERTO";
 
-    public int getAnio() { return anio; }
-    public void setAnio(int anio) { this.anio = anio; }
+    public int getAño() { return año; }
+    public void setAño(int año) { this.año = año; }
     public LocalDate getFechaInicio() { return fechaInicio; }
     public void setFechaInicio(LocalDate fechaInicio) { this.fechaInicio = fechaInicio; }
     public LocalDate getFechaFin() { return fechaFin; }

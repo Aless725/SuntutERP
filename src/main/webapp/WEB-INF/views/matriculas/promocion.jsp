@@ -14,13 +14,13 @@
             <div class="col-6 col-md-3">
                 <label class="form-label" for="origen">Año de origen</label>
                 <select class="form-select" id="origen" name="origen">
-                    <c:forEach var="a" items="${anios}"><option value="${a.anio}" ${a.anio == origen ? 'selected' : ''}>${a.anio}</option></c:forEach>
+                    <c:forEach var="a" items="${anios}"><option value="${a.año}" ${a.año == origen ? 'selected' : ''}>${a.año}</option></c:forEach>
                 </select>
             </div>
             <div class="col-6 col-md-3">
                 <label class="form-label" for="destino">Año de destino</label>
                 <select class="form-select" id="destino" name="destino">
-                    <c:forEach var="a" items="${anios}"><option value="${a.anio}" ${a.anio == destino ? 'selected' : ''}>${a.anio}<c:if test="${not a.abierto}"> · cerrado</c:if></option></c:forEach>
+                    <c:forEach var="a" items="${anios}"><option value="${a.año}" ${a.año == destino ? 'selected' : ''}>${a.año}<c:if test="${not a.abierto}"> · cerrado</c:if></option></c:forEach>
                 </select>
             </div>
             <div class="col-12 col-md-4">

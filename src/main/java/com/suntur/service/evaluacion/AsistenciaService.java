@@ -20,8 +20,8 @@ public class AsistenciaService {
         this.asistenciaDAO = asistenciaDAO;
     }
 
-    public List<AsistenciaDTO> listarAsistencia(int seccionId, LocalDate fecha, int anio) {
-        return asistenciaDAO.listarPorSeccion(seccionId, anio, fecha);
+    public List<AsistenciaDTO> listarAsistencia(int seccionId, LocalDate fecha, int año) {
+        return asistenciaDAO.listarPorSeccion(seccionId, año, fecha);
     }
 
     /** @return cantidad de asistencias guardadas (se ignoran los alumnos sin estado marcado) */

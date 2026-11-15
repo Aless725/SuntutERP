@@ -31,28 +31,28 @@
             <tbody>
             <c:forEach var="a" items="${anios}">
                 <tr>
-                    <td><strong><c:out value="${a.anio}"/></strong>
+                    <td><strong><c:out value="${a.año}"/></strong>
                         <c:if test="${a.actual}"> <span class="etiqueta-estado e-activa">Actual</span></c:if></td>
                     <td><c:out value="${a.fechaInicio}"/></td>
                     <td><c:out value="${a.fechaFin}"/></td>
                     <td><span class="etiqueta-estado ${a.abierto ? 'e-pagado' : 'e-pendiente'}">${a.abierto ? 'Abierto' : 'Cerrado'}</span></td>
                     <td class="text-end text-nowrap">
                         <c:if test="${!a.actual && a.abierto}">
-                            <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.anio}/actual" data-confirmar="¿Marcar ${a.anio} como año actual? Matrículas, notas y asistencias usarán este año por defecto.">
+                            <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.año}/actual" data-confirmar="¿Marcar ${a.año} como año actual? Matrículas, notas y asistencias usarán este año por defecto.">
                                 <button class="btn btn-sm btn-outline-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Marcar actual</button></form>
                         </c:if>
                         <c:choose>
                             <c:when test="${a.abierto && !a.actual}">
-                                <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.anio}/cerrar" data-confirmar="¿Cerrar el año ${a.anio}? No admitirá matrículas ni cambios de asignación.">
+                                <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.año}/cerrar" data-confirmar="¿Cerrar el año ${a.año}? No admitirá matrículas ni cambios de asignación.">
                                     <button class="btn btn-sm btn-outline-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Cerrar</button></form>
                             </c:when>
                             <c:when test="${!a.abierto}">
-                                <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.anio}/reabrir">
+                                <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.año}/reabrir">
                                     <button class="btn btn-sm btn-outline-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">lock_open</span>Reabrir</button></form>
                             </c:when>
                         </c:choose>
                         <c:if test="${!a.actual}">
-                            <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.anio}/eliminar" data-confirmar="¿Eliminar el año ${a.anio}?">
+                            <form class="d-inline" method="post" action="${ctx}/academico/anios/${a.año}/eliminar" data-confirmar="¿Eliminar el año ${a.año}?">
                                 <button class="btn btn-sm btn-outline-danger" type="submit"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Eliminar</button></form>
                         </c:if>
                     </td>

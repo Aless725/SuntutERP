@@ -17,7 +17,7 @@ public class AsistenciaDAO extends BaseDAO {
     }
 
     /** Alumnos de la sección con su asistencia del día (estado null si no se ha marcado). */
-    public List<AsistenciaDTO> listarPorSeccion(int seccionId, int anio, LocalDate fecha) {
+    public List<AsistenciaDTO> listarPorSeccion(int seccionId, int año, LocalDate fecha) {
         return consultar(
                 "SELECT m.id AS matricula_id, e.apellidos, e.nombres, a.estado "
               + "FROM matricula m "
@@ -31,7 +31,7 @@ public class AsistenciaDAO extends BaseDAO {
                     d.setEstudiante(rs.getString("apellidos") + ", " + rs.getString("nombres"));
                     d.setEstado(rs.getString("estado"));
                     return d;
-                }, fecha, seccionId, anio);
+                }, fecha, seccionId, año);
     }
 
     /** Inserta o actualiza la asistencia (clave: matrícula + fecha). */
@@ -45,7 +45,7 @@ public class AsistenciaDAO extends BaseDAO {
     }
 
     /** Conteo de asistencias del estudiante en el año: [presentes, tardanzas, faltas]. */
-    public int[] resumenAnual(int estudianteId, int anio) {
+    public int[] resumenAnual(int estudianteId, int año) {
         int[] r = new int[3];
         consultar("SELECT a.estado, COUNT(*) AS n FROM asistencia a JOIN matricula m ON m.id = a.matricula_id "
                 + "WHERE m.estudiante_id = ? AND m.anio = ? GROUP BY a.estado", rs -> {
@@ -59,7 +59,7 @@ public class AsistenciaDAO extends BaseDAO {
                 r[2] = n;
             }
             return null;
-        }, estudianteId, anio);
+        }, estudianteId, año);
         return r;
     }
 }

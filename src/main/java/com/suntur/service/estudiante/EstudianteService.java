@@ -17,7 +17,7 @@ import com.suntur.dto.estudiante.FichaEstudianteDTO;
 import com.suntur.dto.finanzas.PagoDTO;
 import com.suntur.exception.NegocioException;
 import com.suntur.model.estudiante.Estudiante;
-import com.suntur.service.academico.AnioLectivoService;
+import com.suntur.service.academico.AñoLectivoService;
 
 import static com.suntur.util.Validaciones.*;
 
@@ -29,18 +29,18 @@ public class EstudianteService {
     private final MatriculaDAO matriculaDAO;
     private final AsistenciaDAO asistenciaDAO;
     private final PagoDAO pagoDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoService años;
 
     public EstudianteService(EstudianteDAO estudianteDAO,
             MatriculaDAO matriculaDAO,
             AsistenciaDAO asistenciaDAO,
             PagoDAO pagoDAO,
-            AnioLectivoService anios) {
+            AñoLectivoService años) {
         this.estudianteDAO = estudianteDAO;
         this.matriculaDAO = matriculaDAO;
         this.asistenciaDAO = asistenciaDAO;
         this.pagoDAO = pagoDAO;
-        this.anios = anios;
+        this.años = años;
     }
 
     public List<Estudiante> listarEstudiantes(String texto) {
@@ -81,13 +81,13 @@ public class EstudianteService {
         estudianteDAO.desactivar(id);
     }
 
-    public List<EstudianteListaDTO> buscarEstudiantes(String texto, String estado, int anio, Integer seccionId,
+    public List<EstudianteListaDTO> buscarEstudiantes(String texto, String estado, int año, Integer seccionId,
                                                       Integer cursoId, Set<Integer> permitidas) {
-        return estudianteDAO.listarFiltrado(texto, estado, anio, seccionId, cursoId, permitidas);
+        return estudianteDAO.listarFiltrado(texto, estado, año, seccionId, cursoId, permitidas);
     }
 
     public boolean estudianteEnSecciones(int estudianteId, Set<Integer> permitidas) {
-        return estudianteDAO.listarFiltrado("", "TODOS", anios.anioActual(), null, null, permitidas).stream()
+        return estudianteDAO.listarFiltrado("", "TODOS", años.añoActual(), null, null, permitidas).stream()
                 .anyMatch(e -> e.getId() == estudianteId);
     }
 
@@ -99,7 +99,7 @@ public class EstudianteService {
             f.setEdad(Period.between(e.getFechaNacimiento(), LocalDate.now()).getYears());
         }
         f.setMatriculas(matriculaDAO.listarPorEstudiante(id));
-        int[] asistencia = asistenciaDAO.resumenAnual(id, anios.anioActual());
+        int[] asistencia = asistenciaDAO.resumenAnual(id, años.añoActual());
         f.setPresentes(asistencia[0]);
         f.setTardanzas(asistencia[1]);
         f.setFaltas(asistencia[2]);

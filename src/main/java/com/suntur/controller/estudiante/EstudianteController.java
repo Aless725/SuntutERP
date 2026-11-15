@@ -38,14 +38,14 @@ public class EstudianteController {
     @GetMapping
     public String listar(@RequestParam(required = false, defaultValue = "") String q,
                          @RequestParam(required = false, defaultValue = "ACTIVO") String estado,
-                         @RequestParam(required = false) Integer anio,
+                         @RequestParam(name = "anio", required = false) Integer año,
                          @RequestParam(required = false) Integer seccionId,
                          @RequestParam(required = false) Integer cursoId,
                          @RequestParam(required = false, defaultValue = "1") int pagina,
                          HttpServletRequest request, Model model) {
-        int anioFiltro = anio != null ? anio : facade.anioActual();
+        int añoFiltro = año != null ? año : facade.añoActual();
         Set<Integer> permitidas = AuthInterceptor.permitidas(request);
-        List<EstudianteListaDTO> todos = facade.buscarEstudiantes(q, estado, anioFiltro, seccionId, cursoId, permitidas);
+        List<EstudianteListaDTO> todos = facade.buscarEstudiantes(q, estado, añoFiltro, seccionId, cursoId, permitidas);
 
         int total = todos.size();
         int totalPaginas = Math.max(1, (total + TAM_PAGINA - 1) / TAM_PAGINA);
@@ -58,7 +58,7 @@ public class EstudianteController {
         model.addAttribute("totalPaginas", totalPaginas);
         model.addAttribute("q", q);
         model.addAttribute("estado", estado);
-        model.addAttribute("anioFiltro", anioFiltro);
+        model.addAttribute("anioFiltro", añoFiltro);
         model.addAttribute("seccionId", seccionId);
         model.addAttribute("cursoId", cursoId);
         model.addAttribute("secciones", facade.listarSeccionesPara(permitidas));

@@ -30,20 +30,20 @@ public class AsignacionService {
     private final AsignacionDAO asignacionDAO;
     private final CursoDAO cursoDAO;
     private final SeccionDAO seccionDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoService años;
     private final int cargaMaxima;
 
     public AsignacionService(UsuarioDAO usuarioDAO,
             AsignacionDAO asignacionDAO,
             CursoDAO cursoDAO,
             SeccionDAO seccionDAO,
-            AnioLectivoService anios,
+            AñoLectivoService años,
             @Value("${suntur.carga-maxima-horas:30}") int cargaMaxima) {
         this.usuarioDAO = usuarioDAO;
         this.asignacionDAO = asignacionDAO;
         this.cursoDAO = cursoDAO;
         this.seccionDAO = seccionDAO;
-        this.anios = anios;
+        this.años = años;
         this.cargaMaxima = cargaMaxima;
     }
 
@@ -55,15 +55,15 @@ public class AsignacionService {
         return usuarioDAO.listarAsignables();
     }
 
-    public List<AsignacionDTO> listarAsignaciones(int anio) {
-        return asignacionDAO.listarPorAnio(anio);
+    public List<AsignacionDTO> listarAsignaciones(int año) {
+        return asignacionDAO.listarPorAño(año);
     }
 
     /**
      * Avance de asignación por sección del nivel (y grado, si se indica): cuántos cursos del catálogo
      * tienen docente y cuántas asignaciones aún no tienen franjas horarias.
      */
-    public List<CoberturaSeccionDTO> coberturaSecciones(int anio, String nivel, Integer grado,
+    public List<CoberturaSeccionDTO> coberturaSecciones(int año, String nivel, Integer grado,
                                                         List<AsignacionDTO> asignaciones) {
         int totalCursos = cursoDAO.listar().size();
         Map<Integer, int[]> conteo = new HashMap<>();
@@ -74,7 +74,7 @@ public class AsignacionService {
                 c[1]++;
             }
         }
-        return seccionDAO.listarConAforo(anio).stream()
+        return seccionDAO.listarConAforo(año).stream()
                 .filter(s -> s.getNivel().equals(nivel) && (grado == null || s.getGrado() == grado))
                 .map(s -> {
                     int[] c = conteo.getOrDefault(s.getId(), new int[2]);
@@ -84,9 +84,9 @@ public class AsignacionService {
     }
 
     /** Horas semanales por docente (todas las secciones) del año, incluidos los docentes sin carga. */
-    public List<CargaDocenteDTO> cargasDocentes(int anio) {
+    public List<CargaDocenteDTO> cargasDocentes(int año) {
         Map<Integer, Integer> horas = new HashMap<>();
-        for (AsignacionDTO a : asignacionDAO.listarPorAnio(anio)) {
+        for (AsignacionDTO a : asignacionDAO.listarPorAño(año)) {
             horas.merge(a.getUsuarioId(), a.getHorasSemanales(), Integer::sum);
         }
         return usuarioDAO.listarAsignables().stream()
@@ -102,8 +102,8 @@ public class AsignacionService {
      *
      * @return cantidad de cambios aplicados
      */
-    public int guardarMatrizAsignacion(int anio, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
-        anios.exigirAnioAbierto(anio);
+    public int guardarMatrizAsignacion(int año, Collection<Integer> seccionIds, List<AsignacionDTO> deseadas) {
+        años.exigirAñoAbierto(año);
         Set<Integer> docentesValidos = new HashSet<>();
         Map<Integer, String> nombres = new HashMap<>();
         for (Usuario u : usuarioDAO.listarAsignables()) {
@@ -124,14 +124,14 @@ public class AsignacionService {
         }
         // Estado resultante = asignaciones de otras secciones + las deseadas.
         List<AsignacionDTO> resultado = new ArrayList<>();
-        for (AsignacionDTO a : asignacionDAO.listarPorAnio(anio)) {
+        for (AsignacionDTO a : asignacionDAO.listarPorAño(año)) {
             if (!secciones.contains(a.getSeccionId())) {
                 resultado.add(a);
             }
         }
         resultado.addAll(deseadas);
-        validarEstado(anio, resultado, nombres);
-        return asignacionDAO.aplicarMatriz(anio, secciones, deseadas);
+        validarEstado(año, resultado, nombres);
+        return asignacionDAO.aplicarMatriz(año, secciones, deseadas);
     }
 
     /** Copia las asignaciones (y franjas) de un año al siguiente, validando carga y cruces del resultado. */
@@ -139,14 +139,14 @@ public class AsignacionService {
         if (origen == destino) {
             throw new NegocioException("Elige un año de origen distinto al de destino.");
         }
-        anios.obtenerAnio(origen);
-        anios.obtenerAnio(destino);
-        anios.exigirAnioAbierto(destino);
-        return asignacionDAO.copiarAnio(origen, destino);
+        años.obtenerAño(origen);
+        años.obtenerAño(destino);
+        años.exigirAñoAbierto(destino);
+        return asignacionDAO.copiarAño(origen, destino);
     }
 
     /** Valida carga máxima por docente y cruces entre las franjas ya registradas. */
-    private void validarEstado(int anio, List<AsignacionDTO> asignaciones, Map<Integer, String> nombres) {
+    private void validarEstado(int año, List<AsignacionDTO> asignaciones, Map<Integer, String> nombres) {
         Map<Integer, Integer> horas = new HashMap<>();
         Map<Integer, Integer> docentePorAsignacion = new HashMap<>();
         for (AsignacionDTO a : asignaciones) {
@@ -164,7 +164,7 @@ public class AsignacionService {
         }
         // Cruces: las franjas guardadas siguen a la asignación aunque cambie el docente.
         List<BloqueHorarioDTO> bloques = new ArrayList<>();
-        for (BloqueHorarioDTO b : asignacionDAO.bloquesPorAnio(anio)) {
+        for (BloqueHorarioDTO b : asignacionDAO.bloquesPorAño(año)) {
             Integer docente = docentePorAsignacion.get(b.getAsignacionId());
             if (docente != null) {
                 b.setUsuarioId(docente);

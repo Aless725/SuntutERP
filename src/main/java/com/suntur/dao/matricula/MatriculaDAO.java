@@ -31,7 +31,7 @@ public class MatriculaDAO extends BaseDAO {
     private static MatriculaDTO mapearDTO(ResultSet rs) throws SQLException {
         MatriculaDTO d = new MatriculaDTO();
         d.setId(rs.getInt("id"));
-        d.setAnio(rs.getInt("anio"));
+        d.setAño(rs.getInt("anio"));
         d.setFecha(fecha(rs, "fecha"));
         d.setEstado(rs.getString("estado"));
         d.setDni(rs.getString("dni"));
@@ -52,8 +52,8 @@ public class MatriculaDAO extends BaseDAO {
     }
 
     /** Matrículas de un año, con datos del estudiante y la sección. */
-    public List<MatriculaDTO> listarPorAnio(int anio) {
-        return consultar(SELECT_DTO + "WHERE m.anio = ? ORDER BY m.id DESC", MatriculaDAO::mapearDTO, anio);
+    public List<MatriculaDTO> listarPorAño(int año) {
+        return consultar(SELECT_DTO + "WHERE m.anio = ? ORDER BY m.id DESC", MatriculaDAO::mapearDTO, año);
     }
 
     public MatriculaDTO buscarDTO(int id) {
@@ -63,14 +63,14 @@ public class MatriculaDAO extends BaseDAO {
     public int registrar(Matricula m) {
         return insertar("INSERT INTO matricula(estudiante_id, seccion_id, anio, fecha, estado, doc_dni, doc_partida, "
                 + "doc_certificado, observacion) VALUES (?,?,?,?,?,?,?,?,?)",
-                m.getEstudianteId(), m.getSeccionId(), m.getAnio(), m.getFecha(), m.getEstado(),
+                m.getEstudianteId(), m.getSeccionId(), m.getAño(), m.getFecha(), m.getEstado(),
                 m.isDocDni(), m.isDocPartida(), m.isDocCertificado(), m.getObservacion());
     }
 
     /** True si el estudiante ya tiene una matrícula vigente (no anulada) en ese año. */
-    public boolean existeActiva(int estudianteId, int anio) {
+    public boolean existeActiva(int estudianteId, int año) {
         return contar("SELECT COUNT(*) FROM matricula WHERE estudiante_id = ? AND anio = ? AND estado <> 'ANULADA'",
-                estudianteId, anio) > 0;
+                estudianteId, año) > 0;
     }
 
     public void anular(int id) {
@@ -90,16 +90,16 @@ public class MatriculaDAO extends BaseDAO {
     }
 
     /** Promedio de todas las notas de cada matrícula vigente del año (null si aún no tiene notas). */
-    public Map<Integer, Double> promediosPorMatricula(int anio) {
+    public Map<Integer, Double> promediosPorMatricula(int año) {
         Map<Integer, Double> mapa = new HashMap<>();
         consultar("SELECT m.id, AVG(n.valor) AS prom FROM matricula m LEFT JOIN nota n ON n.matricula_id = m.id "
                 + "WHERE m.anio = ? AND m.estado <> 'ANULADA' GROUP BY m.id",
-                rs -> { mapa.put(rs.getInt("id"), decimal(rs, "prom")); return null; }, anio);
+                rs -> { mapa.put(rs.getInt("id"), decimal(rs, "prom")); return null; }, año);
         return mapa;
     }
 
-    public int contarActivas(int anio) {
-        return contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA'", anio);
+    public int contarActivas(int año) {
+        return contar("SELECT COUNT(*) FROM matricula WHERE anio = ? AND estado <> 'ANULADA'", año);
     }
 
     /** Sección de una matrícula, o null si no existe. Sirve para validar el alcance de docentes. */

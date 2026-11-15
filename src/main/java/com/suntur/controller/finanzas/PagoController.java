@@ -28,7 +28,7 @@ public class PagoController {
 
     @GetMapping
     public String listar(@RequestParam(required = false, defaultValue = "") String estado, Model model) {
-        model.addAttribute("pagos", facade.listarPagos(facade.anioActual(), estado));
+        model.addAttribute("pagos", facade.listarPagos(facade.añoActual(), estado));
         model.addAttribute("estado", estado);
         return "pagos/lista";
     }
@@ -69,7 +69,7 @@ public class PagoController {
     @PostMapping("/asignar")
     public String asignar(@RequestParam int actividadId, @RequestParam int seccionId, RedirectAttributes ra) {
         try {
-            int n = facade.asignarActividad(actividadId, seccionId, facade.anioActual());
+            int n = facade.asignarActividad(actividadId, seccionId, facade.añoActual());
             ra.addFlashAttribute("ok", n + " cobro(s) generado(s) para la sección.");
         } catch (NegocioException e) {
             ra.addFlashAttribute("error", e.getMessage());

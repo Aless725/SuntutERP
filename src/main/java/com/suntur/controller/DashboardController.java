@@ -27,9 +27,9 @@ public class DashboardController {
 
     @GetMapping("/dashboard")
     public String dashboard(@RequestParam(required = false) String acceso, HttpServletRequest request, Model model) {
-        int anio = facade.anioActual();
+        int año = facade.añoActual();
         Set<Integer> permitidas = AuthInterceptor.permitidas(request);
-        List<PromedioSeccionDTO> promedios = facade.promediosPorSeccion(anio);
+        List<PromedioSeccionDTO> promedios = facade.promediosPorSeccion(año);
         if (permitidas != null) {
             // Rol sin alcance total: solo ve sus secciones y no los totales generales.
             Set<String> etiquetas = facade.listarSeccionesPara(permitidas).stream()
@@ -37,7 +37,7 @@ public class DashboardController {
             promedios = promedios.stream().filter(p -> etiquetas.contains(p.getSeccion())).toList();
         }
         model.addAttribute("alcanceTotal", permitidas == null);
-        model.addAttribute("resumen", facade.resumen(anio));
+        model.addAttribute("resumen", facade.resumen(año));
         model.addAttribute("promedios", promedios);
         if ("denegado".equals(acceso)) {
             model.addAttribute("error", "No tienes permiso para acceder a esa sección.");

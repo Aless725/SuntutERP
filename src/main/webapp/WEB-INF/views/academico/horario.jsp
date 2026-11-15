@@ -10,9 +10,9 @@
     <div class="card-body ficha-cabecera">
         <div>
             <h2 class="h4 mb-1"><c:out value="${a.curso}"/> · <c:out value="${a.seccion}"/></h2>
-            <span class="text-muted">Docente: <strong class="text-body"><c:out value="${a.docente}"/></strong> · Año <c:out value="${a.anio}"/> · ${a.horasSemanales} h pedagógicas semanales</span>
+            <span class="text-muted">Docente: <strong class="text-body"><c:out value="${a.docente}"/></strong> · Año <c:out value="${a.año}"/> · ${a.horasSemanales} h pedagógicas semanales</span>
         </div>
-        <div class="acciones"><a class="btn btn-outline-secondary" href="${ctx}/academico/asignaciones?anio=${a.anio}&amp;nivel=${fn:startsWith(a.seccion, 'Secundaria') ? 'Secundaria' : 'Primaria'}&amp;seccion=${a.seccionId}"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a la asignación</a></div>
+        <div class="acciones"><a class="btn btn-outline-secondary" href="${ctx}/academico/asignaciones?anio=${a.año}&amp;nivel=${fn:startsWith(a.seccion, 'Secundaria') ? 'Secundaria' : 'Primaria'}&amp;seccion=${a.seccionId}"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a la asignación</a></div>
     </div>
 </div>
 

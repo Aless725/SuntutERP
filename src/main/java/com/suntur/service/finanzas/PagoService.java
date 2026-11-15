@@ -58,15 +58,15 @@ public class PagoService {
     }
 
     /** Genera el cobro de la actividad para toda la sección. @return cobros creados */
-    public int asignarActividad(int actividadId, int seccionId, int anio) {
+    public int asignarActividad(int actividadId, int seccionId, int año) {
         if (actividadDAO.buscarPorId(actividadId) == null || seccionDAO.buscarPorId(seccionId) == null) {
             throw new NegocioException("Selecciona una actividad y una sección válidas.");
         }
-        return pagoDAO.asignarASeccion(actividadId, seccionId, anio);
+        return pagoDAO.asignarASeccion(actividadId, seccionId, año);
     }
 
-    public List<PagoDTO> listarPagos(int anio, String estado) {
-        return pagoDAO.listar(anio, estado);
+    public List<PagoDTO> listarPagos(int año, String estado) {
+        return pagoDAO.listar(año, estado);
     }
 
     public void registrarPago(int pagoId) {

@@ -31,11 +31,11 @@ public class ReporteController {
 
     @GetMapping
     public String reportes(Model model) {
-        int anio = facade.anioActual();
-        model.addAttribute("resumen", facade.resumen(anio));
-        model.addAttribute("promedios", facade.promediosPorSeccion(anio));
-        model.addAttribute("matriculas", facade.listarMatriculas(anio));
-        model.addAttribute("pendientes", facade.listarPagos(anio, "PENDIENTE"));
+        int año = facade.añoActual();
+        model.addAttribute("resumen", facade.resumen(año));
+        model.addAttribute("promedios", facade.promediosPorSeccion(año));
+        model.addAttribute("matriculas", facade.listarMatriculas(año));
+        model.addAttribute("pendientes", facade.listarPagos(año, "PENDIENTE"));
         return "reportes/index";
     }
 
@@ -52,20 +52,20 @@ public class ReporteController {
 
     @GetMapping("/matriculas.csv")
     public void matriculasCsv(HttpServletResponse response) throws IOException {
-        List<MatriculaDTO> lista = facade.listarMatriculas(facade.anioActual());
-        PrintWriter out = abrirCsv(response, "matriculas-" + facade.anioActual() + ".csv");
+        List<MatriculaDTO> lista = facade.listarMatriculas(facade.añoActual());
+        PrintWriter out = abrirCsv(response, "matriculas-" + facade.añoActual() + ".csv");
         out.println("DNI;Estudiante;Seccion;Anio;Fecha;Estado");
         for (MatriculaDTO m : lista) {
             out.println(String.join(";", csv(m.getDni()), csv(m.getEstudiante()), csv(m.getSeccion()),
-                    String.valueOf(m.getAnio()), String.valueOf(m.getFecha()), csv(m.getEstado())));
+                    String.valueOf(m.getAño()), String.valueOf(m.getFecha()), csv(m.getEstado())));
         }
         out.flush();
     }
 
     @GetMapping("/pagos.csv")
     public void pagosCsv(HttpServletResponse response) throws IOException {
-        List<PagoDTO> lista = facade.listarPagos(facade.anioActual(), "");
-        PrintWriter out = abrirCsv(response, "pagos-" + facade.anioActual() + ".csv");
+        List<PagoDTO> lista = facade.listarPagos(facade.añoActual(), "");
+        PrintWriter out = abrirCsv(response, "pagos-" + facade.añoActual() + ".csv");
         out.println("Estudiante;Seccion;Actividad;Monto;Estado;FechaPago");
         for (PagoDTO p : lista) {
             out.println(String.join(";", csv(p.getEstudiante()), csv(p.getSeccion()), csv(p.getActividad()),

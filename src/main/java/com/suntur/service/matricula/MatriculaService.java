@@ -6,18 +6,18 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import com.suntur.dao.academico.AnioLectivoDAO;
+import com.suntur.dao.academico.AñoLectivoDAO;
 import com.suntur.dao.academico.SeccionDAO;
 import com.suntur.dao.estudiante.EstudianteDAO;
 import com.suntur.dao.matricula.MatriculaDAO;
 import com.suntur.dto.academico.SeccionAforoDTO;
 import com.suntur.dto.matricula.MatriculaDTO;
 import com.suntur.exception.NegocioException;
-import com.suntur.model.academico.AnioLectivo;
+import com.suntur.model.academico.AñoLectivo;
 import com.suntur.model.academico.Seccion;
 import com.suntur.model.estudiante.Estudiante;
 import com.suntur.model.matricula.Matricula;
-import com.suntur.service.academico.AnioLectivoService;
+import com.suntur.service.academico.AñoLectivoService;
 
 /** Matrícula: registro con expediente, estados, constancia y traslado interno de sección. */
 @Service
@@ -26,35 +26,35 @@ public class MatriculaService {
     private final EstudianteDAO estudianteDAO;
     private final SeccionDAO seccionDAO;
     private final MatriculaDAO matriculaDAO;
-    private final AnioLectivoDAO anioLectivoDAO;
-    private final AnioLectivoService anios;
+    private final AñoLectivoDAO añoLectivoDAO;
+    private final AñoLectivoService años;
 
     public MatriculaService(EstudianteDAO estudianteDAO,
             SeccionDAO seccionDAO,
             MatriculaDAO matriculaDAO,
-            AnioLectivoDAO anioLectivoDAO,
-            AnioLectivoService anios) {
+            AñoLectivoDAO añoLectivoDAO,
+            AñoLectivoService años) {
         this.estudianteDAO = estudianteDAO;
         this.seccionDAO = seccionDAO;
         this.matriculaDAO = matriculaDAO;
-        this.anioLectivoDAO = anioLectivoDAO;
-        this.anios = anios;
+        this.añoLectivoDAO = añoLectivoDAO;
+        this.años = años;
     }
 
-    public List<MatriculaDTO> listarMatriculas(int anio) {
-        return matriculaDAO.listarPorAnio(anio);
+    public List<MatriculaDTO> listarMatriculas(int año) {
+        return matriculaDAO.listarPorAño(año);
     }
 
     /** Matrícula con todos los requisitos entregados (compatibilidad): queda ACTIVA. */
-    public void matricular(int estudianteId, int seccionId, int anio) {
-        matricular(estudianteId, seccionId, anio, true, true, true, null);
+    public void matricular(int estudianteId, int seccionId, int año) {
+        matricular(estudianteId, seccionId, año, true, true, true, null);
     }
 
     /**
      * Registra la matrícula con su checklist de expediente. Con los tres requisitos queda ACTIVA;
      * si falta alguno queda EN REVISIÓN para que secretaría reclame los papeles al apoderado.
      */
-    public int matricular(int estudianteId, int seccionId, int anio, boolean docDni, boolean docPartida,
+    public int matricular(int estudianteId, int seccionId, int año, boolean docDni, boolean docPartida,
                           boolean docCertificado, String observacion) {
         Estudiante est = estudianteDAO.buscarPorId(estudianteId);
         if (est == null) {
@@ -66,18 +66,18 @@ public class MatriculaService {
         if (seccionDAO.buscarPorId(seccionId) == null) {
             throw new NegocioException("Selecciona una sección válida.");
         }
-        if (matriculaDAO.existeActiva(estudianteId, anio)) {
-            throw new NegocioException("El estudiante ya tiene una matrícula vigente en " + anio + ".");
+        if (matriculaDAO.existeActiva(estudianteId, año)) {
+            throw new NegocioException("El estudiante ya tiene una matrícula vigente en " + año + ".");
         }
-        AnioLectivo lectivo = anioLectivoDAO.buscar(anio);
+        AñoLectivo lectivo = añoLectivoDAO.buscar(año);
         if (lectivo != null && !lectivo.isAbierto()) {
-            throw new NegocioException("El año lectivo " + anio + " está cerrado y no admite matrículas.");
+            throw new NegocioException("El año lectivo " + año + " está cerrado y no admite matrículas.");
         }
-        exigirVacante(seccionId, anio);
+        exigirVacante(seccionId, año);
         Matricula m = new Matricula();
         m.setEstudianteId(estudianteId);
         m.setSeccionId(seccionId);
-        m.setAnio(anio);
+        m.setAño(año);
         m.setFecha(LocalDate.now());
         m.setDocDni(docDni);
         m.setDocPartida(docPartida);
@@ -88,8 +88,8 @@ public class MatriculaService {
     }
 
     /** Valida con SeccionAforoDTO que la sección tenga vacantes en el año. */
-    private void exigirVacante(int seccionId, int anio) {
-        SeccionAforoDTO aforo = seccionDAO.buscarConAforo(seccionId, anio);
+    private void exigirVacante(int seccionId, int año) {
+        SeccionAforoDTO aforo = seccionDAO.buscarConAforo(seccionId, año);
         if (aforo != null && aforo.isLlena()) {
             throw new NegocioException("La sección " + aforo.getEtiqueta() + " no tiene vacantes (aforo de "
                     + aforo.getVacantes() + "). Elige otra sección o amplía el aforo en Estructura académica.");
@@ -154,7 +154,7 @@ public class MatriculaService {
 
     /** Secciones del mismo nivel y grado (distintas a la actual) con su aforo del año de la matrícula. */
     public List<SeccionAforoDTO> seccionesParaTraslado(MatriculaDTO m) {
-        return seccionDAO.listarConAforo(m.getAnio()).stream()
+        return seccionDAO.listarConAforo(m.getAño()).stream()
                 .filter(s -> s.getNivel().equals(m.getNivel()) && s.getGrado() == m.getGrado() && s.getId() != m.getSeccionId())
                 .toList();
     }
@@ -164,7 +164,7 @@ public class MatriculaService {
         if (m.isAnulada()) {
             throw new NegocioException("No se puede trasladar una matrícula anulada.");
         }
-        anios.exigirAnioAbierto(m.getAnio());
+        años.exigirAñoAbierto(m.getAño());
         if (nuevaSeccionId == m.getSeccionId()) {
             throw new NegocioException("El alumno ya está en esa sección.");
         }
@@ -176,7 +176,7 @@ public class MatriculaService {
             throw new NegocioException("El traslado interno solo es entre secciones del mismo grado ("
                     + m.getNivel() + " " + m.getGrado() + "°). Para cambiar de grado use la promoción.");
         }
-        exigirVacante(nuevaSeccionId, m.getAnio());
+        exigirVacante(nuevaSeccionId, m.getAño());
         matriculaDAO.cambiarSeccion(matriculaId, nuevaSeccionId);
     }
 
