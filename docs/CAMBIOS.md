@@ -36,6 +36,13 @@ Años lectivos, catálogo de grados, secciones con aforo, cursos y asignación d
 
 - `SunturFacadeTest` (H2 en memoria): flujo de matrícula, notas y pagos, y el nuevo flujo de expediente, traslado y promoción masiva.
 
-## Próximo paso
+## 6. Reestructuración de paquetes
 
-Reestructurar los paquetes: dividir `SunturFacade` (1.300+ líneas) en servicios por dominio, manteniendo `dao`, `dto`, `model`, `controller` y `facade`, y mejorar el tablero.
+- `SunturFacade` (1.348 líneas) pasa a fachada delgada; la lógica vive en 15 servicios de `com.suntur.service`, uno por dominio.
+- `model`, `dao`, `dto`, `service` y `controller` se agrupan en subpaquetes por dominio (`academico`, `matricula`, `estudiante`, `docente`, `seguridad`, `evaluacion`, `finanzas`, `reporte`).
+- `NegocioException` pasa a `com.suntur.exception` y las validaciones compartidas a `com.suntur.util`.
+- Sin cambios de comportamiento. Detalle en `docs/ARQUITECTURA.md`.
+
+## Próximos pasos
+
+Mejorar el tablero (dashboard).
