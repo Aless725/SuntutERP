@@ -162,6 +162,10 @@ public class TareaService {
         tareaDAO.eliminar(id);
     }
 
+    public List<com.suntur.dto.evaluacion.TareaPendienteDTO> pendientesDeDocente(int año, int usuarioId, int bimestre) {
+        return tareaDAO.pendientesDeDocente(año, usuarioId, bimestre);
+    }
+
     // ------------------------------------------------------------------ Calificación de una tarea
     public List<TareaNotaDTO> notas(Tarea t) {
         return tareaDAO.notasDeTarea(t.getId(), t.getAño(), t.getSeccionId());

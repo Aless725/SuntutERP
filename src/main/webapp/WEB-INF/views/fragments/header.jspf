@@ -25,7 +25,7 @@
         <nav>
             <c:if test="${verAcademico}">
                 <span class="grupo">Académico</span>
-                <c:if test="${permisos['TABLERO'] != null}"><a href="${ctx}/dashboard" class="${nav == 'dashboard' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Tablero</a></c:if>
+                <c:if test="${permisos['TABLERO'] != null}"><a href="${ctx}/dashboard" class="${nav == 'dashboard' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Inicio</a></c:if>
                 <c:if test="${permisos['ESTUDIANTES'] != null}"><a href="${ctx}/estudiantes" class="${nav == 'estudiantes' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">group</span>Estudiantes</a></c:if>
                 <c:if test="${permisos['MATRICULAS'] != null}"><a href="${ctx}/matriculas" class="${nav == 'matriculas' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>Matrículas</a></c:if>
                 <c:if test="${permisos['TRAMITES'] != null}"><a href="${ctx}/tramites" class="${nav == 'tramites' ? 'activo' : ''}"><span class="material-symbols-outlined" aria-hidden="true">contract</span>Trámites</a></c:if>

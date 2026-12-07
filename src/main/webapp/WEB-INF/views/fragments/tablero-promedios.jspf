@@ -1,0 +1,25 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Promedio de notas por sección (la usan los dos tableros). --%>
+<section class="tb-card">
+    <div class="tb-card-cab"><h3>Promedio de notas por sección</h3></div>
+    <p class="nota-grafico">Escala de 0 a 20. La línea punteada marca el mínimo aprobatorio (11); en rojo, por debajo.</p>
+    <div class="barras">
+        <c:forEach var="p" items="${promedios}">
+            <div class="bar-fila" role="img"
+                 aria-label="${p.seccion}: ${empty p.promedio ? 'sin notas' : 'promedio '}${empty p.promedio ? '' : p.promedio}"
+                 title="${p.seccion}: ${p.alumnos} alumnos">
+                <span class="bar-nombre"><c:out value="${p.seccion}"/></span>
+                <span class="bar-pista umbral">
+                    <c:if test="${not empty p.promedio}"><span class="bar-relleno ${p.promedio < 11 ? 'bajo' : ''}" style="width:${p.promedio * 5}%"></span></c:if>
+                </span>
+                <span class="bar-valor">
+                    <c:choose>
+                        <c:when test="${not empty p.promedio}"><fmt:formatNumber value="${p.promedio}" minFractionDigits="1" maxFractionDigits="1"/></c:when>
+                        <c:otherwise>&mdash;</c:otherwise>
+                    </c:choose>
+                </span>
+            </div>
+        </c:forEach>
+        <c:if test="${empty promedios}"><div class="tabla-vacia">Aún no hay matrículas para mostrar.</div></c:if>
+    </div>
+</section>

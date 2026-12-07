@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import com.suntur.config.Conexion;
 import com.suntur.dao.BaseDAO;
 import com.suntur.dto.evaluacion.TareaNotaDTO;
+import com.suntur.dto.evaluacion.TareaPendienteDTO;
 import com.suntur.dto.evaluacion.TareaResumenDTO;
 import com.suntur.model.evaluacion.Tarea;
 
@@ -92,6 +93,30 @@ public class TareaDAO extends BaseDAO {
                     d.setPromedio(decimal(rs, "prom"));
                     return d;
                 }, año, seccionId, cursoId, bimestre);
+    }
+
+    /** Tareas del bimestre en los cursos asignados al docente a las que les faltan notas. */
+    public List<TareaPendienteDTO> pendientesDeDocente(int año, int usuarioId, int bimestre) {
+        return consultar(
+                "SELECT t.id, t.titulo, c.nombre AS curso, s.nivel, s.grado, s.nombre AS seccion, "
+              + "(SELECT COUNT(*) FROM tarea_nota n JOIN matricula m ON m.id = n.matricula_id "
+              + "  WHERE n.tarea_id = t.id AND " + VIGENTE + ") AS calificadas, "
+              + "(SELECT COUNT(*) FROM matricula m WHERE m.seccion_id = t.seccion_id AND m.anio = t.anio AND " + VIGENTE + ") AS total "
+              + "FROM tarea t "
+              + "JOIN asignacion_docente a ON a.anio = t.anio AND a.seccion_id = t.seccion_id AND a.curso_id = t.curso_id "
+              + "JOIN curso c ON c.id = t.curso_id JOIN seccion s ON s.id = t.seccion_id "
+              + "WHERE t.anio = ? AND a.usuario_id = ? AND t.bimestre = ? "
+              + "ORDER BY t.fecha_entrega, t.id",
+                rs -> {
+                    TareaPendienteDTO d = new TareaPendienteDTO();
+                    d.setId(rs.getInt("id"));
+                    d.setTitulo(rs.getString("titulo"));
+                    d.setCurso(rs.getString("curso"));
+                    d.setSeccion(rs.getString("nivel") + " " + rs.getInt("grado") + "° " + rs.getString("seccion"));
+                    d.setCalificadas(rs.getInt("calificadas"));
+                    d.setTotalAlumnos(rs.getInt("total"));
+                    return d;
+                }, año, usuarioId, bimestre).stream().filter(d -> d.getFaltan() > 0).toList();
     }
 
     // ------------------------------------------------------------------ Notas de tarea

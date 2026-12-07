@@ -1,0 +1,11 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Tarjeta del bimestre vigente (la usan los dos tableros). --%>
+<section class="tb-card">
+    <div class="tb-card-cab">
+        <h3><c:out value="${periodo.nombre}"/></h3>
+        <span class="tb-chip-estado"><c:out value="${periodo.abierto ? 'Abierto' : 'Cerrado'}"/></span>
+    </div>
+    <p class="tb-sub"><c:out value="${periodoRango}"/></p>
+    <div class="tb-progreso" role="img" aria-label="Avance del bimestre: ${periodoAvance} por ciento"><span style="width:${periodoAvance}%"></span></div>
+    <p class="tb-sub mb-0"><c:out value="${periodoAvance}"/>% transcurrido · <c:out value="${periodoRestan}"/> días restantes</p>
+</section>
