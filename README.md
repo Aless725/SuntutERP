@@ -35,7 +35,7 @@ Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos
 | **Trámites** | Bandeja central de solicitudes: matrícula y ratificación, traslado, certificado oficial de estudios, constancia de estudios, de conducta y de tercio superior. Flujo con historial, costo, plazo y **documento imprimible** con el logo de la institución. |
 | **Pagos y actividades** | Actividades con monto, cobros generados por sección y registro de pagos. |
 | **Reportes** | Resumen, rendimiento por sección, libretas y **exportación a Excel** (reporte institucional de varias hojas, matrículas, pagos, notas por sección). |
-| **Estructura académica** | Años lectivos, grados, secciones con aforo, cursos y asignación de docentes con control de carga y de cruces de horario. | Incluye **unidades de aprendizaje** y **programación semanal** de cada curso.
+| **Estructura académica** | Años lectivos, grados, secciones con aforo, cursos y asignación de docentes con control de carga y de cruces de horario. Incluye **unidades de aprendizaje** y **programación semanal** de cada curso. |
 | **Docentes** | Directorio con carga semanal y **ficha completa**: datos, condición laboral, cursos asignados, horas frente al máximo y horario semanal. Exportación a Excel. |
 | **Seguridad** | Usuarios y roles con permisos por módulo y alcance por sección; plantillas de permisos, duplicar y eliminar roles. |
 | **Configuración** | Organizada en secciones: **Institución** (datos, código modular, UGEL, director y **logo**), Parámetros, Bimestres, **Trámites** (costos y plazos), **Datos** (importar/exportar) y API. |
@@ -57,6 +57,11 @@ Menú lateral que se contrae a solo iconos (se recuerda tu elección), diseño r
 ## Inicio rápido
 
 **Requisitos:** Java 21 y, si no usas el modo de prueba, MySQL 8 (o MariaDB, p. ej. el que trae XAMPP). Maven ya viene incluido (`mvnw`).
+
+```bash
+git clone https://github.com/Aless725/SuntutERP.git
+cd SuntutERP
+```
 
 ### Opción A: probar en 1 minuto (sin instalar base de datos)
 
@@ -237,5 +242,6 @@ Pruebas de integración de la fachada sobre H2: matrícula, notas, boleta, asist
 - [`docs/CAMBIOS.md`](docs/CAMBIOS.md): lista de cambios y mejoras.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): estructura de paquetes y convenciones.
 - [`docs/PLAN_MEJORA.md`](docs/PLAN_MEJORA.md): plan por fases.
+- [`docs/DISENO.md`](docs/DISENO.md): guía de diseño de la interfaz.
 
 **Pendiente:** protección CSRF, bloqueo por intentos fallidos de acceso, notas literales de primaria (AD/A/B/C), envío de boletas a los apoderados y despliegue como WAR en un Tomcat externo.
