@@ -1,4 +1,4 @@
-# Suntur ERP
+# Suntur
 
 Plataforma de gestión académica y administrativa para la **I.E. San José Marello N° 1220** (La Molina, Lima).
 Centraliza matrículas, estudiantes, docentes, calificaciones, asistencia, pagos y reportes en una sola aplicación web.

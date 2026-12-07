@@ -43,7 +43,7 @@ public class ApiV1Controller {
     @GetMapping("/estado")
     public Map<String, Object> estado() {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("servicio", "Suntur ERP API");
+        m.put("servicio", "Suntur API");
         m.put("version", "v1");
         m.put("institucion", configuracion.texto(ConfiguracionService.IE_NOMBRE));
         m.put("anio_academico", facade.añoActual());

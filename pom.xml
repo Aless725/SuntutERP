@@ -15,7 +15,7 @@
 	<artifactId>Suntur</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
-	<name>Suntur ERP</name>
+	<name>Suntur</name>
 	<description>Sistema de gestión académica y administrativa - I.E. San José Marello N° 1220</description>
 	
 	<properties>

@@ -1,4 +1,4 @@
-// Suntur ERP - comportamiento mínimo del frontend (sin dependencias adicionales a Bootstrap)
+// Suntur - comportamiento mínimo del frontend (sin dependencias adicionales a Bootstrap)
 (function () {
     'use strict';
 

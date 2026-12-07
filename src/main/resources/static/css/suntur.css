@@ -1,5 +1,5 @@
 /* ==========================================================
-   Suntur ERP - Hoja de estilos · Flow 1.0
+   Suntur - Hoja de estilos · Flow 1.0
    Estética minimalista tipo Notion / Linear: colores planos
    (sin degradados), bordes de 1px, una sola sombra sutil.
    Se apoya en Bootstrap 5 (grid y utilidades) y redefine sus variables.
@@ -1141,3 +1141,8 @@ tr.riesgo > td:first-child { box-shadow: inset 3px 0 0 var(--su-err-text); }
 /* ---------- Sesiones: semana actual ---------- */
 .semana.semana-actual { border-color: var(--su-gold-strong); box-shadow: 0 0 0 1px var(--su-gold-strong); }
 .semana.semana-actual .semana-cab { background: var(--su-gold-soft); }
+
+/* Marca de Suntur (cuando la institución no ha subido su propio logo) */
+.logo.logo-suntur { background: #fff; border: 2px solid #70223d; padding: 2px; overflow: hidden; }
+.logo.logo-suntur img { width: 100%; height: 100%; display: block; }
+.login-lado .logo.logo-suntur { width: 64px; height: 64px; }

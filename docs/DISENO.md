@@ -1,4 +1,4 @@
-# Suntur ERP · Guía de diseño de interfaz
+# Suntur · Guía de diseño de interfaz
 
 Documento de contexto para diseñar o modificar pantallas de Suntur (para una persona o un asistente de IA).
 **Objetivo:** interfaces minimalistas, rápidas y claras, con estilo **Notion / Coda / Superhuman** y la identidad

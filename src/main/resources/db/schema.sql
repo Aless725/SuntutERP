@@ -1,5 +1,5 @@
 -- ============================================================
--- Suntur ERP - Esquema de base de datos (MySQL 8 / compatible con H2 modo MySQL)
+-- Suntur - Esquema de base de datos (MySQL 8 / compatible con H2 modo MySQL)
 -- I.E. San José Marello N° 1220
 -- Cada sentencia termina con ";" al final de línea. Es idempotente (IF NOT EXISTS).
 -- ============================================================

@@ -1,4 +1,4 @@
-# Plan de mejora de Suntur ERP — 3 fases
+# Plan de mejora de Suntur — 3 fases
 
 ## Visión general
 

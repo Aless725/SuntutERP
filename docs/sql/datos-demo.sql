@@ -1,5 +1,5 @@
 -- ============================================================================
--- Suntur ERP - DATOS DE DEMOSTRACION (todos los modulos)
+-- Suntur - DATOS DE DEMOSTRACION (todos los modulos)
 -- Compatible con MariaDB 10.4 (XAMPP) y MySQL 8.
 --
 -- QUE HACE

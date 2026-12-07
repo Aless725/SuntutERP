@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${titulo}"/> | Suntur ERP</title>
+    <title><c:out value="${titulo}"/> | Suntur</title>
 <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
 </head>
 <body>
@@ -15,9 +15,9 @@
 <script>try{if(localStorage.getItem("suntur_menu")==="1"&&window.innerWidth>=992){document.currentScript.parentNode.classList.add("menu-colapsado");}}catch(e){}</script>
     <aside class="sidebar" id="menuLateral">
         <div class="marca">
-            <span class="logo ${ie.tieneLogo ? 'logo-img' : ''}"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="32" height="32"></c:when><c:otherwise><span class="material-symbols-outlined" aria-hidden="true">school</span></c:otherwise></c:choose></span>
+            <span class="logo ${ie.tieneLogo ? 'logo-img' : 'logo-suntur'}"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="32" height="32"></c:when><c:otherwise><img src="${ctx}/img/logo-suntur.svg" alt="" width="32" height="32"></c:otherwise></c:choose></span>
             <div>
-                <strong>SUNTUR ERP</strong>
+                <strong>Suntur</strong>
                 <span class="sub"><c:out value="${ieNombre}"/></span>
             </div>
             <button class="btn-colapsar" id="btnColapsar" type="button" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><span class="material-symbols-outlined" aria-hidden="true">keyboard_double_arrow_left</span></button>

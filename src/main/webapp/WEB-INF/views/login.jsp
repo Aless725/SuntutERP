@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Iniciar sesión | Suntur ERP</title>
+    <title>Iniciar sesión | Suntur</title>
 <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
 </head>
 <body>
@@ -13,8 +13,8 @@
 <div class="login-pagina">
     <div class="login-caja">
         <section class="login-lado">
-            <span class="logo ${ie.tieneLogo ? 'logo-img' : ''}"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="32" height="32"></c:when><c:otherwise><span class="material-symbols-outlined" aria-hidden="true">school</span></c:otherwise></c:choose></span>
-            <h1>SUNTUR ERP</h1>
+            <span class="logo ${ie.tieneLogo ? 'logo-img' : 'logo-suntur'}"><c:choose><c:when test="${ie.tieneLogo}"><img src="${ctx}${ie.logoUrl}" alt="" width="32" height="32"></c:when><c:otherwise><img src="${ctx}/img/logo-suntur.svg" alt="" width="32" height="32"></c:otherwise></c:choose></span>
+            <h1>Suntur</h1>
             <p><strong>I.E. San José Marello N° 1220</strong></p>
             <p>Gestión académica y administrativa: matrículas, calificaciones, asistencias y pagos en un solo lugar.</p>
         </section>

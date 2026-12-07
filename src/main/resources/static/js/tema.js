@@ -1,4 +1,4 @@
-// Suntur ERP - modo claro / oscuro.
+// Suntur - modo claro / oscuro.
 // Se carga en <head> (sin defer) para aplicar el tema ANTES de pintar y evitar el parpadeo.
 // Prioridad: elección manual del usuario (localStorage) > preferencia del sistema operativo.
 (function () {

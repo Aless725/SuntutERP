@@ -1,5 +1,5 @@
 -- ============================================================================
--- Suntur ERP - LIMPIAR TODO: deja la base como recien instalada, solo con el usuario administrador
+-- Suntur - LIMPIAR TODO: deja la base como recien instalada, solo con el usuario administrador
 -- Compatible con MariaDB 10.4 (XAMPP) y MySQL 8.
 --
 -- ADVERTENCIA: BORRA TODOS LOS DATOS de forma permanente y NO pide confirmacion.

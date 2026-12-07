@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Error | Suntur ERP</title>
+    <title>Error | Suntur</title>
 <%@ include file="/WEB-INF/views/fragments/head.jspf" %>
 </head>
 <body>
