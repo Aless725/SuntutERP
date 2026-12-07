@@ -84,7 +84,32 @@ No hay que crear nada a mano: al arrancar se crean la base `suntur_db`, las tabl
 
 Por defecto se conecta a `localhost:3306` con usuario `root` y sin contraseña. Para otro servidor, usa las variables de entorno `SUNTUR_DB_URL`, `SUNTUR_DB_USER` y `SUNTUR_DB_PASSWORD`.
 
-### Usuarios de ejemplo
+### Opción C: con la base de datos completa (`suntur_db.sql`)
+
+El archivo [`docs/sql/suntur_db.sql`](docs/sql/suntur_db.sql) trae las 29 tablas con datos de demostración. Impórtalo en una base **vacía** (si ya tienes una `suntur_db`, respáldala y elimínala antes).
+
+**Con phpMyAdmin (XAMPP):** enciende **Apache** y **MySQL**, crea la base `suntur_db` con cotejamiento `utf8mb4_general_ci`, entra en ella y usa la pestaña **Importar** con el archivo.
+
+**Desde la consola** (en XAMPP, `mysql` está en `C:\xampp\mysql\bin`; usa CMD o Git Bash, no PowerShell):
+
+```bash
+mysql -u root -e "CREATE DATABASE suntur_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"
+mysql -u root --default-character-set=utf8mb4 suntur_db < docs/sql/suntur_db.sql
+```
+
+Después ejecuta `./mvnw spring-boot:run` y abre **http://localhost:8080**.
+
+| Usuario (`@suntur.edu.pe`) | Contraseña |
+|---|---|
+| `admin` | `Admin123` |
+| `secretaria`, `direccion`, `tesoreria`, `auxiliar` | `Docente123` |
+| `prof.matematica` y los demás docentes (`prof.*`) | `Docente123` |
+
+La cuenta `prof.edfisica` tiene otra contraseña; el administrador puede restablecerla. El volcado no incluye las restricciones `CHECK` de [`schema.sql`](src/main/resources/db/schema.sql).
+
+Diagramas de las tablas principales: [modelo entidad relación](docs/modelo-entidad-relacion.png) y [diseño físico](docs/diseno-fisico.png).
+
+### Usuarios de ejemplo (opciones A y B)
 
 | Rol | Correo | Contraseña |
 |---|---|---|
